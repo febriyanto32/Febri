@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WC Wallet Operator Page</title>
+<style>
+  body { font-family: monospace; background:#111; color:#eee; margin:16px; font-size:14px; }
+  h2 { font-size:16px; } h3 { font-size:14px; margin-top:20px; }
+  .box { border:1px solid #555; padding:10px; margin:8px 0; white-space:pre-wrap; word-break:break-all; }
+  .ok { border-color:#2a2; color:#8f8; padding:8px; }
+  textarea, input { width:100%; background:#222; color:#eee; border:1px solid #555; padding:8px; box-sizing:border-box; font-family:monospace; }
+  button { background:#333; color:#eee; border:1px solid #777; padding:10px 16px; margin:6px 6px 6px 0; cursor:pointer; font-family:monospace; }
+  button:disabled { opacity:.4; }
+  #log { height:260px; overflow-y:auto; font-size:12px; }
+</style>
+</head>
+<body>
+<h2>WalletConnect wallet — operator page</h2>
+<p>Manual wallet-side client. This page holds no private key: every signing result is typed in by the operator and sent back as the response.</p>
+<div id="status" class="box">loading...</div>
+<p><b>Wallet address:</b> <span id="addr"></span><br><b>Project ID:</b> <span id="pid"></span></p>
+
+<h3>1. Pair with a dApp</h3>
+<button id="clipBtn">Read clipboard &amp; Pair</button>
+<textarea id="uri" rows="3" placeholder="wc:...@2?relay-protocol=irn&symKey=..."></textarea>
+<button id="pairBtn">Pair</button>
+
+<h3>2. Session proposals</h3>
+<div id="proposal" class="box">No proposal yet.</div>
+<button id="approveBtn" disabled>Approve</button>
+<button id="rejectBtn" disabled>Reject</button>
+
+<h3>3. Signing requests</h3>
+<div id="request" class="box">No request yet.</div>
+<input id="result" placeholder="0x... result value">
+<button id="respondBtn" disabled>Respond with result</button>
+<button id="rejectReqBtn" disabled>Reject request</button>
+
+<h3>Event log</h3>
+<div id="log" class="box"></div>
+
+<script type="module">
+const PROJECT_ID = "633cc18aa98e7452e869509f2c3da802";
+const ADDRESS = "0xB7466E3bDC95f7B2d5cC61fcBa92Eb874e79b210";
+const logEl = document.getElementById('log');
+function log(msg) {
+  const line = "[" + new Date().toISOString() + "] " + msg;
+  logEl.textContent += line + "\n";
+  logEl.scrollTop = logEl.scrollHeight;
+}
+document.getElementById('addr').textContent = ADDRESS;
+document.getElementById('pid').textContent = PROJECT_ID;
+
+let signClient = null;
+let pendingProposal = null;
+let pendingRequest = null;
+
+function hexToUtf8(hex) {
+  try {
+    const clean = hex.startsWith('0x') ? hex.slice(2) : hex;
+    const bytes = new Uint8Array(clean.match(/.{1,2}/g).map(b => parseInt(b, 16)));
+    return new TextDecoder().decode(bytes);
+  } catch (e) { return "(decode failed)"; }
+}
+
+try {
+  log("page loaded — loading @walletconnect/sign-client (v2) module...");
+  const mod = await import("https://esm.sh/@walletconnect/sign-client@2.26.1");
+  const SignClient = mod.default || mod.SignClient || mod;
+  log("SignClient module loaded, calling init...");
+  signClient = await SignClient.init({
+    projectId: PROJECT_ID,
+    metadata: { name: "aa wallet (operator page)", description: "Manual WC wallet for the aa agent wallet", url: "https://arkada.gg", icons: [] }
+  });
+  document.getElementById('status').innerHTML = '<span class="ok">INIT_OK</span>';
+  document.getElementById('status').className = 'box ok';
+  log("INIT_OK — SignClient initialized for address " + ADDRESS);
+  const sessions = signClient.session.getAll();
+  log("existing sessions restored: " + sessions.length);
+
+  signClient.on("session_proposal", (proposal) => {
+    pendingProposal = proposal;
+    const { id, params } = proposal;
+    document.getElementById('proposal').textContent =
+      "PROPOSAL id=" + id + "\n" + JSON.stringify(params, null, 2);
+    document.getElementById('approveBtn').disabled = false;
+    document.getElementById('rejectBtn').disabled = false;
+    log("session_proposal received: id=" + id);
+  });
+
+  signClient.on("session_request", (event) => {
+    pendingRequest = event;
+    const { id, topic, params } = event;
+    const method = params.request.method;
+    let decoded = "";
+    if (method === "personal_sign") {
+      const p = params.request.params;
+      const msgHex = p.find(x => typeof x === 'string' && x.startsWith('0x') && x.length > 42) || p[0];
+      decoded = "\nDecoded message:\n" + hexToUtf8(msgHex);
+    }
+    document.getElementById('request').textContent =
+      "REQUEST\nRequest id: " + id + "\nMethod: " + method + "\nchainId: " + params.chainId +
+      "\nTopic: " + topic + "\nRaw params:\n" + JSON.stringify(params.request.params, null, 2) + decoded;
+    const res = document.getElementById('result');
+    if (method === "wallet_getCapabilities") {
+      res.value = "{}";
+      log("prefilled result {} for wallet_getCapabilities");
+    } else {
+      res.value = "";
+    }
+    document.getElementById('respondBtn').disabled = false;
+    document.getElementById('rejectReqBtn').disabled = false;
+    log("session_request received: id=" + id + " method=" + method + " chainId=" + params.chainId + " topic=" + topic);
+    log("request params: " + JSON.stringify(params.request.params));
+  });
+
+  signClient.on("session_delete", () => log("session_delete event"));
+} catch (e) {
+  document.getElementById('status').textContent = "INIT_ERROR: " + (e && e.message ? e.message : String(e));
+  log("INIT_ERROR " + (e && e.stack ? e.stack : String(e)));
+}
+
+async function doPair(uri) {
+  try {
+    log("pairing with URI: " + uri.slice(0, 40) + "...");
+    await signClient.pair({ uri });
+    log("pair() returned — waiting for session_proposal");
+  } catch (e) {
+    log("PAIR_ERROR " + (e && e.message ? e.message : String(e)));
+  }
+}
+
+document.getElementById('pairBtn').onclick = () => {
+  const uri = document.getElementById('uri').value.trim();
+  if (uri) doPair(uri); else log("no URI in textarea");
+};
+
+document.getElementById('clipBtn').onclick = async () => {
+  try {
+    const text = await navigator.clipboard.readText();
+    log("clipboard read OK, length=" + text.length);
+    if (text && text.startsWith("wc:")) {
+      document.getElementById('uri').value = text.trim();
+      doPair(text.trim());
+    } else {
+      log("clipboard does not start with wc: — first chars: " + (text || "").slice(0, 30));
+    }
+  } catch (e) {
+    log("CLIPBOARD_READ_ERROR " + (e && e.message ? e.message : String(e)));
+  }
+};
+
+document.getElementById('approveBtn').onclick = async () => {
+  if (!pendingProposal) return;
+  try {
+    const { id, params } = pendingProposal;
+    const merged = {};
+    for (const ns of [params.requiredNamespaces, params.optionalNamespaces]) {
+      if (!ns) continue;
+      for (const key of Object.keys(ns)) {
+        if (!merged[key]) merged[key] = { chains: [], methods: [], events: [], accounts: [] };
+        for (const c of (ns[key].chains || [])) if (!merged[key].chains.includes(c)) merged[key].chains.push(c);
+        for (const m of (ns[key].methods || [])) if (!merged[key].methods.includes(m)) merged[key].methods.push(m);
+        for (const ev of (ns[key].events || [])) if (!merged[key].events.includes(ev)) merged[key].events.push(ev);
+      }
+    }
+    for (const key of Object.keys(merged)) {
+      merged[key].accounts = merged[key].chains.map(c => c + ":" + ADDRESS);
+      if (!merged[key].chains.length) { merged[key].chains = ["eip155:1"]; merged[key].accounts = ["eip155:1:" + ADDRESS]; }
+    }
+    const { topic, acknowledgement } = await signClient.approve({ id, namespaces: merged });
+    log("SESSION_OK topic=" + topic + " proposal id=" + id);
+    document.getElementById('proposal').textContent += "\nSESSION_OK " + topic;
+    await acknowledgement();
+    document.getElementById('approveBtn').disabled = true;
+    document.getElementById('rejectBtn').disabled = true;
+    pendingProposal = null;
+  } catch (e) {
+    log("APPROVE_ERROR " + (e && e.message ? e.message : String(e)));
+  }
+};
+
+document.getElementById('rejectBtn').onclick = async () => {
+  if (!pendingProposal) return;
+  try {
+    await signClient.reject({ id: pendingProposal.id, reason: { code: 5000, message: "User rejected" } });
+    log("proposal rejected id=" + pendingProposal.id);
+  } catch (e) { log("REJECT_ERROR " + String(e)); }
+  pendingProposal = null;
+  document.getElementById('approveBtn').disabled = true;
+  document.getElementById('rejectBtn').disabled = true;
+};
+
+document.getElementById('respondBtn').onclick = async () => {
+  if (!pendingRequest) return;
+  const raw = document.getElementById('result').value.trim();
+  let result = raw;
+  let form = "raw string";
+  if (raw.startsWith("{") || raw.startsWith("[")) {
+    try { result = JSON.parse(raw); form = "parsed JSON"; }
+    catch (e) { log("RESPOND_ERROR invalid JSON: " + e.message); return; }
+  }
+  try {
+    log("responding to request id=" + pendingRequest.id + " with result (" + form + ")=" + raw.slice(0, 80));
+    await signClient.respond({ topic: pendingRequest.topic, response: { id: pendingRequest.id, result, jsonrpc: "2.0" } });
+    log("RESPONDED " + pendingRequest.id);
+    document.getElementById('request').textContent += "\nRESPONDED " + pendingRequest.id;
+  } catch (e) {
+    log("RESPOND_ERROR " + (e && e.message ? e.message : String(e)));
+  }
+  pendingRequest = null;
+  document.getElementById('respondBtn').disabled = true;
+  document.getElementById('rejectReqBtn').disabled = true;
+};
+
+document.getElementById('rejectReqBtn').onclick = async () => {
+  if (!pendingRequest) return;
+  try {
+    await signClient.respond({ topic: pendingRequest.topic, response: { id: pendingRequest.id, error: { code: 5000, message: "User rejected" }, jsonrpc: "2.0" } });
+    log("request rejected id=" + pendingRequest.id);
+  } catch (e) { log("REJECT_REQ_ERROR " + String(e)); }
+  pendingRequest = null;
+  document.getElementById('respondBtn').disabled = true;
+  document.getElementById('rejectReqBtn').disabled = true;
+};
+</script>
+</body>
+</html>
