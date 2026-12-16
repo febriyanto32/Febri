@@ -294,6 +294,9 @@
           <section class="card">
             <h2><span class="num">4</span> Layanan Tambahan</h2>
             <p class="sub">Boleh dikosongkan bila tidak perlu. Layanan tambahan dikenakan biaya tambahan.</p>
+            <label class="flabel">Perangkat tambahan</label>
+            <label class="checkline"><input type="checkbox" id="fStb" /> Set Top Box (STB) — pakai TV</label>
+            <div class="hint">Dicentang bila pelanggan mengambil TV/STB — di lembar form, baris Biaya Tambahan terisi “+TV”.</div>
             <label class="flabel">Paket add-on</label>
             <label class="checkline"><input type="checkbox" class="addon" value="CBN Fiber July 2026 Package 1 (15 &amp; 20 Mbps) (1)" /> CBN Fiber July 2026 Package 1 (15 &amp; 20 Mbps) (1)</label>
             <label class="checkline"><input type="checkbox" class="addon" value="CBN Fiber July 2026 Package 2 (100, 150 &amp; 200 Mbps) [1]" /> CBN Fiber July 2026 Package 2 (100, 150 &amp; 200 Mbps) [1]</label>
@@ -651,6 +654,7 @@
           var addons = [];
           document.querySelectorAll(".addon").forEach(function(c){ if (c.checked) addons.push(c.value); });
           if (val("fAddonLain")) addons.push(val("fAddonLain"));
+          var hasTv = $("fStb") ? $("fStb").checked : false;
 
           /* ===== Lembar 1: 1654x2337 (render PDF form resmi) ===== */
           var c1 = $("sheet1");
@@ -695,21 +699,27 @@
               else if (atxt.indexOf("Trend Micro") > -1) atxt = "Trend Micro Maximum Security 1 Months - 1 Device (FREE) [1]";
               drawText(x, atxt, slot.cx + 33, slot.cy + 5, "13px Arial, sans-serif");
             }
-            /* PERINCIAN BIAYA — format persis referensi: harga dasar di
-               Biaya Pemasangan, "Disc X%" di Biaya Paket (Promo saja),
-               "Admin 5.000" di Biaya Tambahan, "PPN 11%" di Biaya
-               Services, TOTAL = (dasar/disc + 5.000) x 1,11. Tanpa "Rp".
-               Area nilai tabel terbentang x 1133-1614; seperti referensi,
-               nilai ditulis mulai KOLOM KEDUA area nilai (x 1415, sejajar
-               garis pemisah kolom kedua di referensi) — kolom pertama
-               area nilai dibiarkan kosong. */
+            /* Centang perangkat Set Top Box (STB) bila pelanggan pakai TV. */
+            if (hasTv) drawCheck(x, 840, 1042, 22);
+            /* PERINCIAN BIAYA — pemetaan baris sesuai permintaan:
+               Biaya Pemasangan (y 1372) KOSONG; penulisan mulai di
+               Biaya Paket (y 1400) = harga dasar paket; Biaya Tambahan
+               (y 1427) = "+TV" hanya bila STB/TV terpilih, selain itu
+               kosong; Biaya Services (y 1455) = "Disc X%" pada Promo
+               saja (Harga Normal kosong); Biaya Add Ons (y 1482) &
+               Biaya Perangkat (y 1510) kosong; Biaya Lainnya (y 1537) =
+               "Admin 5.000"; PPN 11% (y 1565) = "PPN 11%";
+               TOTAL = (dasar/disc + 5.000) x 1,11. Tanpa "Rp".
+               Nilai ditulis mulai KOLOM KEDUA area nilai (x 1415) —
+               kolom pertama area nilai dibiarkan kosong. */
             var cp2 = curPkg();
             if (cp2 && !val("fCustomSpeed")){
               var promoMode = jenisHarga() !== "Normal";
-              drawText(x, fmtNum(cp2.data.base), 1415, 1372, "700 20px Arial, sans-serif");
-              if (promoMode) drawText(x, "Disc " + cp2.data.disc + "%", 1415, 1400, "700 20px Arial, sans-serif");
-              drawText(x, "Admin 5.000", 1415, 1427, "700 20px Arial, sans-serif");
-              drawText(x, "PPN 11%", 1415, 1455, "700 20px Arial, sans-serif");
+              drawText(x, fmtNum(cp2.data.base), 1415, 1400, "700 20px Arial, sans-serif");
+              if (hasTv) drawText(x, "+TV", 1415, 1427, "700 20px Arial, sans-serif");
+              if (promoMode) drawText(x, "Disc " + cp2.data.disc + "%", 1415, 1455, "700 20px Arial, sans-serif");
+              drawText(x, "Admin 5.000", 1415, 1537, "700 20px Arial, sans-serif");
+              drawText(x, "PPN 11%", 1415, 1565, "700 20px Arial, sans-serif");
               drawText(x, fmtNum(calcTotal(cp2.data, promoMode)), 1415, 1608, "700 26px Arial, sans-serif");
             }
             /* Tanda tangan KECIL & hitam pekat, terpusat di kolomnya.
@@ -829,7 +839,7 @@
           clearTimeout(saveTimer);
           saveTimer = setTimeout(function(){
             try {
-              var d = { radio: {}, checks: [], sig: sigData };
+              var d = { radio: {}, checks: [], sig: sigData, stb: $("fStb") ? $("fStb").checked : false };
               TEXT_FIELDS.forEach(function(id){ d[id] = val(id); });
               ["jk","status","layanan","harga","paket"].forEach(function(n){ d.radio[n] = radioVal(n); });
               document.querySelectorAll(".addon").forEach(function(c, i){ if (c.checked) d.checks.push(i); });
@@ -846,6 +856,7 @@
             /* Nama sales selalu kosong saat halaman dibuka (tidak dipulihkan dari draft). */
             if ($("fSales")) $("fSales").value = "";
             if (d.radio){ Object.keys(d.radio).forEach(function(n){ if (d.radio[n]) setRadio(n, d.radio[n]); }); }
+            if ($("fStb")) $("fStb").checked = !!d.stb;
             buildSpeedCards();
             if (d.radio && d.radio.paket) setRadio("paket", d.radio.paket);
             if (Array.isArray(d.checks)){
@@ -988,6 +999,7 @@
           setRadio("layanan", "CBN Fiber"); setRadio("harga", "Promo");
           buildSpeedCards(); setRadio("paket", "20");
           document.querySelectorAll(".addon").forEach(function(c, i){ c.checked = (i === 0); });
+          if ($("fStb")) $("fStb").checked = false;
           sigSales.clear(); sigCust.clear();
           document.querySelectorAll(".err").forEach(function(e){ e.style.display = "none"; });
           $("resetModal").classList.remove("open");
