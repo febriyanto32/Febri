@@ -309,7 +309,7 @@
             <label class="flabel">Tanda tangan sales</label>
             <canvas class="sig" id="sigSales" width="880" height="340"></canvas>
             <div class="sig-actions">
-              <span class="hint">Tanda tangan sales, tampil besar di kolom sales di atas nama sales.</span>
+              <span class="hint">Tanda tangan sales, tampil kecil &amp; hitam pekat di kolom sales di atas nama sales.</span>
               <button type="button" class="btn ghost small" id="clearSigSales">Hapus</button>
             </div>
             <label class="flabel" for="fSales">Nama sales</label>
@@ -323,7 +323,7 @@
             <label class="flabel">Tanda tangan pelanggan (user)</label>
             <canvas class="sig" id="sigCust" width="880" height="340"></canvas>
             <div class="sig-actions">
-              <span class="hint">Tampil besar di bawah kata “Menyetujui” di lembar Ketentuan Layanan.</span>
+              <span class="hint">Tampil kecil &amp; hitam pekat di bawah kata “Menyetujui” di lembar Ketentuan Layanan, dan di lembar 1 di atas garis tanda tangan pelanggan tanpa menimpa tanggal.</span>
               <button type="button" class="btn ghost small" id="clearSigCust">Hapus</button>
             </div>
             <label class="flabel" for="fTglSetuju">Tanggal persetujuan</label>
@@ -708,22 +708,27 @@
               drawText(x, "PPN 11%", 1148, 1455, "700 20px Arial, sans-serif");
               drawText(x, fmtNum(calcTotal(cp2.data, promoMode)), 1148, 1608, "700 26px Arial, sans-serif");
             }
-            /* Tanda tangan digambar dulu; teks tanggal sesudahnya supaya tetap terbaca.
-               Pelanggan: besar & terpusat di kolom kiri, tepat di atas garisnya.
-               Sales: terpusat di kolom tengah, nama sales kecil tepat di bawah
-               tanda tangan, di atas garis. TTD SPV tercetak tidak disentuh. */
-            drawSigCentered(x, sigImgs.cust, 204, 2214, 350, 110);
-            drawSigCentered(x, sigImgs.sales, 710, 2188, 340, 100);
+            /* Tanda tangan KECIL & hitam pekat, terpusat di kolomnya.
+               Pelanggan: lebar maks 195px, tinggi maks 48px, sisi bawah tepat
+               di garis tanda tangan (y 2222) sehingga sisi atasnya (paling
+               tinggi y 2172) tetap di bawah baris "Tanggal - date" dan tidak
+               menimpa teks tanggal. Sales: lebar maks 190px di kolom tengah,
+               nama sales kecil di bawahnya, di atas garis. TTD SPV tercetak
+               tidak disentuh. */
+            drawSigCentered(x, sigImgs.cust, 365, 2220, 195, 48);
+            drawSigCentered(x, sigImgs.sales, 710, 2186, 190, 62);
             if (val("fSales")) drawText(x, val("fSales"), 710, 2212, "italic 17px Arial, sans-serif", "center");
-            x.fillStyle = "#ffffff"; x.fillRect(160, 2146, 158, 34);
-            if (tglSetuju) drawText(x, "Palembang, " + tglSetuju, 165, 2172, "22px Arial, sans-serif");
+            /* Tanggal SAJA tanpa nama kota: tutup titik-titik setelah label
+               "Tanggal - date :" lalu tulis tanggal rapi sejajar label. */
+            x.fillStyle = "#ffffff"; x.fillRect(172, 2146, 360, 34);
+            if (tglSetuju) drawText(x, tglSetuju, 188, 2171, "22px Arial, sans-serif");
           }
           /* ===== Lembar 2: 1080x1150 ===== */
           var c2 = $("sheet2");
           if (c2 && bg2.complete && bg2.naturalWidth){
             var y2 = c2.getContext("2d");
             y2.drawImage(bg2, 0, 0, 1080, 1150);
-            drawSigCentered(y2, sigImgs.cust, 250, 995, 330, 108);
+            drawSigCentered(y2, sigImgs.cust, 250, 993, 220, 82);
             if (nama) drawText(y2, nama.toUpperCase(), 245, 1028, "17px Arial, sans-serif");
             if (tglSetuju) drawText(y2, tglSetuju.toUpperCase(), 245, 1058, "17px Arial, sans-serif");
           }
@@ -776,7 +781,7 @@
         var sigData = { sales: "", cust: "" }; window.__sigDataRef = sigData;
         function setupSig(canvasId, key){
           var canvas = $(canvasId), ctx = canvas.getContext("2d");
-          ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#10243a";
+          ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#000000";
           var drawing = false, last = null;
           function pos(e){
             var r = canvas.getBoundingClientRect();
