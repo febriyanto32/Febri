@@ -367,7 +367,7 @@
               <button type="button" class="btn ghost" id="btnCopy2">📋 Salin Deskripsi</button>
               <button type="button" class="btn ghost" id="btnReset">🗑️ Kosongkan Form</button>
             </div>
-            <p class="note" style="margin:12px 0 0">Data tersimpan otomatis sebagai draft di perangkat ini — data hanya terkirim saat Anda menekan tombol WhatsApp.</p>
+            <p class="note" style="margin:12px 0 0">Form selalu kosong setiap dibuka atau di-refresh — tidak ada data yang tersimpan di perangkat ini. Data hanya terkirim saat Anda menekan tombol WhatsApp.</p>
           </section>
         </div>
 
@@ -429,6 +429,7 @@
         var $ = function(id){ return document.getElementById(id); };
         var BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
         var LS_KEY = "formCbnPalembangDraft.v1";
+        try { localStorage.removeItem(LS_KEY); } catch(e){}
 
         /* Tabel harga resmi: dasar (Normal Price) + disc Promo.
            TOTAL = (dasar setelah disc / dasar Normal + admin 5.000) x 1,11 (PPN). */
@@ -892,39 +893,12 @@
         $("clearSigSales").addEventListener("click", function(){ sigSales.clear(); toast("Tanda tangan sales dihapus."); });
         $("clearSigCust").addEventListener("click", function(){ sigCust.clear(); toast("Tanda tangan pelanggan dihapus."); });
 
-        /* ---------- Draft (localStorage) ---------- */
+        /* ---------- Draft dimatikan: form selalu kosong saat dibuka ---------- */
         var TEXT_FIELDS = ["fNama","fTempat","fTgl","fNik","fTelpRumah","fHp","fAlamat","fEmail","fHid","fAddonLain","fSales","fTglSetuju"];
-        var saveTimer = null;
-        function saveDraft(){
-          clearTimeout(saveTimer);
-          saveTimer = setTimeout(function(){
-            try {
-              var d = { radio: {}, checks: [], sig: sigData, stb: $("fStb") ? $("fStb").checked : false };
-              TEXT_FIELDS.forEach(function(id){ d[id] = val(id); });
-              ["jk","status","layanan","harga","paket","advance"].forEach(function(n){ d.radio[n] = radioVal(n); });
-              document.querySelectorAll(".addon").forEach(function(c, i){ if (c.checked) d.checks.push(i); });
-              localStorage.setItem(LS_KEY, JSON.stringify(d));
-            } catch(e){}
-          }, 250);
-        }
+        function saveDraft(){ /* Tidak menyimpan apa pun — form harus kosong setiap dibuka / di-refresh. */ }
         function loadDraft(){
-          try {
-            var raw = localStorage.getItem(LS_KEY);
-            if (!raw) return false;
-            var d = JSON.parse(raw);
-            TEXT_FIELDS.forEach(function(id){ if (id === "fSales") return; if (typeof d[id] === "string" && $(id)) $(id).value = d[id]; });
-            /* Nama sales selalu kosong saat halaman dibuka (tidak dipulihkan dari draft). */
-            if ($("fSales")) $("fSales").value = "";
-            if (d.radio){ Object.keys(d.radio).forEach(function(n){ if (d.radio[n]) setRadio(n, d.radio[n]); }); }
-            if ($("fStb")) $("fStb").checked = !!d.stb;
-            buildSpeedCards();
-            if (d.radio && d.radio.paket) setRadio("paket", d.radio.paket);
-            if (Array.isArray(d.checks)){
-              document.querySelectorAll(".addon").forEach(function(c, i){ c.checked = d.checks.indexOf(i) > -1; });
-            }
-            if (d.sig){ if (d.sig.sales) sigSales.load(d.sig.sales); if (d.sig.cust) sigCust.load(d.sig.cust); }
-            return true;
-          } catch(e){ return false; }
+          try { localStorage.removeItem(LS_KEY); } catch(e){}
+          return false;
         }
 
         /* ---------- Events ---------- */
@@ -1095,14 +1069,17 @@
           document.querySelector(".bottombar").classList.toggle("show", window.scrollY > 260);
         }, { passive: true });
 
-        /* ---------- Init ---------- */
-        if (!$("fTglSetuju").value) $("fTglSetuju").value = todayISO();
-        var hadDraft = loadDraft();
-        if (!$("fTglSetuju").value) $("fTglSetuju").value = todayISO();
-        if (!radioVal("paket")) setRadio("paket", speedList()[0]);
-        if (!hadDraft){
-          document.querySelectorAll(".addon").forEach(function(c, i){ if (i === 0) c.checked = true; });
-        }
+        /* ---------- Init: paksa kosong/default setiap halaman dibuka ---------- */
+        loadDraft();
+        TEXT_FIELDS.forEach(function(id){ if ($(id)) $(id).value = ""; });
+        $("fTglSetuju").value = todayISO();
+        setRadio("jk", "__none__"); setRadio("status", "__none__");
+        setRadio("layanan", "CBN Fiber"); setRadio("harga", "Promo"); setRadio("advance", "0");
+        buildSpeedCards(); setRadio("paket", speedList()[0]);
+        document.querySelectorAll(".addon").forEach(function(c, i){ c.checked = (i === 0); });
+        if ($("fStb")) $("fStb").checked = false;
+        sigSales.clear(); sigCust.clear();
+        document.querySelectorAll(".err").forEach(function(e){ e.style.display = "none"; });
         render();
         showPanel("input");
         setTimeout(drawSheets, 300);
