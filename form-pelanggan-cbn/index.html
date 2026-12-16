@@ -1,0 +1,1002 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>Form Pelanggan CBN Palembang</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root{
+        --blue:#0b63b8; --blue-dark:#084d8f; --blue-deep:#063a75; --blue-bright:#1b9bd8;
+        --ink:#12293e; --muted:#5b7186; --line:#d3e2ee; --field:#f4f9fd;
+        --green:#1faa55; --green-dark:#178a43; --red:#c0392b;
+        --card:#ffffff; --page:#e9f1f8;
+      }
+      *{ box-sizing:border-box; }
+      html{ -webkit-text-size-adjust:100%; }
+      body{ margin:0; background:var(--page); color:var(--ink);
+        font-family:"Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+      .wrap{ max-width:1420px; margin:0 auto; padding:18px 16px 40px; }
+
+      /* ---------- Header ---------- */
+      .hero{ position:relative; overflow:hidden; border-radius:20px; color:#fff;
+        background:linear-gradient(100deg, var(--blue-deep) 0%, var(--blue) 55%, var(--blue-bright) 100%);
+        padding:26px 28px 20px; box-shadow:0 10px 28px rgba(6,58,117,.25); }
+      .hero::after{ content:""; position:absolute; right:-90px; top:-120px; width:340px; height:340px;
+        border-radius:50%; background:rgba(255,255,255,.10); }
+      .hero::before{ content:""; position:absolute; right:60px; bottom:-160px; width:260px; height:260px;
+        border-radius:50%; background:rgba(255,255,255,.07); }
+      .logo{ display:flex; align-items:center; gap:9px; font-size:30px; letter-spacing:-.5px; position:relative; z-index:1; }
+      .logo b{ font-weight:800; } .logo span{ font-weight:300; color:#bfe6ff; }
+      .logo svg{ flex:0 0 auto; }
+      .hero h1{ margin:10px 0 6px; font-size:clamp(22px,3.4vw,32px); font-weight:800; position:relative; z-index:1; }
+      .hero p{ margin:0; max-width:640px; color:#d9efff; font-size:15px; line-height:1.45; position:relative; z-index:1; }
+      .steps{ display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; position:relative; z-index:1; }
+      .steps span{ border:1px solid rgba(255,255,255,.45); background:rgba(255,255,255,.14);
+        padding:7px 14px; border-radius:999px; font-size:13.5px; font-weight:600; }
+      .progress-track{ margin-top:18px; height:8px; border-radius:99px; background:rgba(255,255,255,.28); position:relative; z-index:1; }
+      .progress-fill{ height:100%; width:0%; border-radius:99px; background:#7ee2a8; transition:width .35s ease; }
+      .progress-text{ margin-top:8px; font-size:13.5px; color:#eaf6ff; position:relative; z-index:1; }
+
+      /* ---------- Layout ---------- */
+      .layout{ display:grid; grid-template-columns:470px minmax(0,1fr); gap:20px; margin-top:20px; align-items:start; }
+      @media (max-width:1020px){ .layout{ grid-template-columns:1fr; } }
+      .col-form{ display:flex; flex-direction:column; gap:18px; min-width:0; }
+      .col-sheet{ min-width:0; }
+
+      .card{ background:var(--card); border-radius:16px; padding:20px; box-shadow:0 4px 16px rgba(18,41,62,.07); }
+      .card h2{ margin:0 0 4px; font-size:19px; display:flex; align-items:center; gap:10px; }
+      .num{ display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px;
+        border-radius:9px; background:var(--blue); color:#fff; font-size:15px; font-weight:700; flex:0 0 auto; }
+      .num.ok{ background:var(--green); }
+      .card .sub{ margin:0 0 14px; color:var(--muted); font-size:13.5px; line-height:1.45; }
+      label.flabel{ display:block; font-weight:700; font-size:14px; margin:14px 0 6px; }
+      label.flabel:first-of-type{ margin-top:4px; }
+      .req{ color:var(--red); }
+      input[type=text], input[type=tel], input[type=email], input[type=date], input[type=number], textarea{
+        width:100%; border:1.5px solid var(--line); background:var(--field); border-radius:10px;
+        padding:11px 13px; font-size:15px; color:var(--ink); font-family:inherit; }
+      textarea{ resize:vertical; min-height:74px; }
+      input:focus, textarea:focus{ outline:2px solid var(--blue-bright); outline-offset:0; border-color:var(--blue-bright); background:#fff; }
+      .hint{ font-size:12.5px; color:var(--muted); margin-top:5px; line-height:1.4; }
+      .err{ font-size:12.5px; color:var(--red); margin-top:5px; display:none; }
+      .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+      .grid3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
+      @media (max-width:520px){ .grid2,.grid3{ grid-template-columns:1fr; } .grid3.keep{ grid-template-columns:1fr 1fr 1fr; } }
+
+      .radio-row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+      .radio-row.three{ grid-template-columns:repeat(3,1fr); }
+      @media (max-width:520px){ .radio-row.three{ grid-template-columns:1fr; } }
+      .pick{ display:flex; align-items:center; gap:10px; border:1.5px solid var(--line); background:var(--field);
+        border-radius:10px; padding:12px 14px; cursor:pointer; font-weight:600; font-size:14.5px; min-height:48px; }
+      .pick input{ width:19px; height:19px; accent-color:var(--blue); flex:0 0 auto; margin:0; }
+      .pick:has(input:checked){ border-color:var(--blue); background:#e8f3fd; }
+      .pick.disabled{ opacity:.45; cursor:not-allowed; }
+
+      .speed-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+      @media (max-width:520px){ .speed-grid{ grid-template-columns:1fr 1fr; } }
+      .speed{ position:relative; display:block; border:1.5px solid var(--line); background:var(--field);
+        border-radius:12px; padding:13px 14px; cursor:pointer; min-height:86px; }
+      .speed input{ position:absolute; top:12px; right:12px; width:19px; height:19px; accent-color:var(--blue); margin:0; }
+      .speed .mbps{ font-size:21px; font-weight:800; } .speed .mbps small{ font-size:13px; font-weight:600; color:var(--muted); }
+      .speed .price{ color:var(--blue); font-weight:700; font-size:14.5px; margin-top:2px; }
+      .speed .boost{ color:var(--muted); font-size:12.5px; margin-top:2px; line-height:1.35; }
+      .speed:has(input:checked){ border-color:var(--blue); background:#e8f3fd; box-shadow:0 0 0 1px var(--blue) inset; }
+      .speed.disabled{ opacity:.45; cursor:not-allowed; }
+      .speed .na{ color:var(--red); font-weight:700; font-size:13px; }
+
+      .checkline{ display:flex; align-items:center; gap:11px; border:1.5px solid var(--line); background:var(--field);
+        border-radius:10px; padding:12px 14px; cursor:pointer; font-size:14px; margin-top:10px; min-height:48px; }
+      .checkline input{ width:19px; height:19px; accent-color:var(--blue); flex:0 0 auto; margin:0; }
+      .checkline:has(input:checked){ border-color:var(--blue); background:#e8f3fd; }
+
+      canvas.sig{ width:100%; height:170px; border:1.5px dashed #b9cfdf; border-radius:12px; background:#fff;
+        touch-action:none; cursor:crosshair; display:block; }
+      .sig-actions{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px; }
+      .sig-actions .hint{ margin:0; }
+
+      .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; border:none; cursor:pointer;
+        border-radius:11px; padding:13px 18px; font-size:15px; font-weight:700; font-family:inherit;
+        background:var(--blue); color:#fff; min-height:48px; text-decoration:none; }
+      .btn:hover{ background:var(--blue-dark); }
+      .btn.green{ background:var(--green); } .btn.green:hover{ background:var(--green-dark); }
+      .btn.ghost{ background:#fff; color:var(--ink); border:1.5px solid var(--line); }
+      .btn.ghost:hover{ background:var(--field); }
+      .btn.small{ padding:8px 16px; min-height:38px; font-size:14px; border-radius:9px; }
+      .btn.block{ width:100%; }
+      .btn-row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+      @media (max-width:520px){ .btn-row{ grid-template-columns:1fr; } }
+
+      pre.desc{ margin:0; background:var(--field); border:1.5px solid var(--line); border-radius:12px;
+        padding:16px; font-family:Consolas, "Courier New", monospace; font-size:13.5px; line-height:1.55;
+        white-space:pre-wrap; word-break:break-word; color:#1d3a52; max-height:430px; overflow:auto; }
+
+      /* ---------- Sheet toolbar ---------- */
+      .sheet-tools{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:16px; }
+      @media (max-width:640px){ .sheet-tools{ grid-template-columns:1fr; } }
+      .sheet-note{ color:var(--muted); font-size:13.5px; line-height:1.5; margin-top:14px; }
+
+      /* ---------- Sheets (lembar form) ---------- */
+      .sheet{ background:#fff; color:#14222e; border-radius:6px; box-shadow:0 6px 24px rgba(18,41,62,.13);
+        padding:30px 34px; font-family:Arial, Helvetica, sans-serif; font-size:11px; line-height:1.35; margin-bottom:22px; }
+      @media (max-width:640px){ .sheet{ padding:18px 14px; } }
+      .sheet-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+      .sheet-logo{ font-size:30px; font-weight:800; color:#33475b; letter-spacing:-1px; }
+      .sheet-logo i{ font-style:normal; color:#0e9bd8; }
+      .sheet-title{ color:#0d5aa6; font-weight:800; font-size:13.5px; margin-top:2px; }
+      .sheet-title em{ display:block; font-weight:400; font-size:11px; color:#2f7fc4; }
+      .sheet-pt{ text-align:right; font-size:9.5px; color:#333; line-height:1.5; }
+      .salescode{ display:flex; align-items:center; gap:8px; justify-content:flex-end; margin-top:8px; font-style:italic; font-size:11px; }
+      .bar{ background:#0d5aa6; color:#fff; font-weight:800; font-size:11.5px; padding:4px 9px; margin:14px 0 8px; letter-spacing:.2px; }
+      .frow{ display:flex; gap:10px; align-items:flex-start; margin-top:7px; }
+      .flab{ width:158px; flex:0 0 auto; font-weight:700; font-size:10.5px; text-transform:uppercase; }
+      .flab em{ display:block; font-weight:400; text-transform:none; font-style:italic; font-size:9.5px; color:#444; }
+      .fval{ flex:1 1 auto; min-width:0; }
+      .cboxes{ display:flex; flex-wrap:wrap; gap:2px; }
+      .cb{ width:15px; height:18px; border:1px solid #7d93a8; display:inline-flex; align-items:center; justify-content:center;
+        font-size:10px; font-family:Consolas, monospace; text-transform:uppercase; background:#fff; }
+      .cb.wide{ width:auto; min-width:15px; padding:0 2px; }
+      .mini{ font-size:8.8px; color:#333; line-height:1.4; }
+      .chk{ display:inline-flex; align-items:center; gap:5px; font-size:10.5px; margin-right:14px; }
+      .box{ width:12px; height:12px; border:1.4px solid #333; display:inline-flex; align-items:center; justify-content:center;
+        font-size:11px; font-weight:800; line-height:1; background:#fff; flex:0 0 auto; }
+      .cols2{ display:grid; grid-template-columns:1fr 1fr; gap:0 22px; }
+      @media (max-width:640px){ .cols2{ grid-template-columns:1fr; } .flab{ width:118px; } }
+      table.pay{ width:100%; border-collapse:collapse; font-size:10.5px; }
+      table.pay td{ border:1px solid #333; padding:4px 8px; }
+      table.pay td.amt{ text-align:right; font-family:Consolas, monospace; width:38%; }
+      table.pay tr.total td{ font-weight:800; font-size:12px; }
+      .sig-grid{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin-top:16px; }
+      @media (max-width:640px){ .sig-grid{ grid-template-columns:1fr; } }
+      .sig-cell{ font-size:10px; }
+      .sig-img{ height:64px; display:flex; align-items:flex-end; }
+      .sig-img img{ max-height:64px; max-width:100%; }
+      .sig-line{ border-top:1px solid #333; margin-top:2px; padding-top:3px; }
+      .sheet2-title{ text-align:center; font-size:16px; font-weight:800; letter-spacing:.4px; margin:16px 0 4px; }
+      .sheet2-body{ font-size:12.5px; line-height:1.65; text-align:justify; }
+      .sheet2-body p{ margin:0 0 10px; }
+      .sheet2-body .pasal{ font-weight:800; margin:14px 0 8px; }
+      .sheet2-body ol{ margin:0; padding-left:20px; }
+      .sheet2-body li{ margin-bottom:10px; }
+      .sheet2-body ol ol{ list-style:lower-alpha; margin-top:6px; }
+      .menyetujui{ margin-top:34px; font-size:12.5px; }
+      .sig2-img{ height:90px; margin-top:6px; }
+      .sig2-img img{ max-height:90px; max-width:260px; }
+      .dots{ letter-spacing:2px; color:#333; margin-top:26px; }
+      .nama-tgl{ font-size:12.5px; margin-top:6px; line-height:1.9; }
+      .nama-tgl b{ font-weight:400; }
+
+      /* ---------- Modal & toast ---------- */
+      .modal-back{ position:fixed; inset:0; background:rgba(10,30,50,.55); display:none; align-items:center; justify-content:center; z-index:50; padding:18px; }
+      .modal-back.open{ display:flex; }
+      .modal{ background:#fff; border-radius:16px; padding:24px; max-width:420px; width:100%; box-shadow:0 18px 50px rgba(0,0,0,.3); }
+      .modal h3{ margin:0 0 8px; font-size:18px; }
+      .modal p{ margin:0 0 18px; color:var(--muted); font-size:14px; line-height:1.5; }
+      .modal .btn-row{ margin-top:0; }
+      .btn.danger{ background:var(--red); } .btn.danger:hover{ background:#96281b; }
+      .toast{ position:fixed; left:50%; transform:translateX(-50%) translateY(20px); bottom:calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 18px);
+        background:#12334d; color:#fff; padding:12px 20px; border-radius:999px; font-size:14px; font-weight:600;
+        opacity:0; pointer-events:none; transition:all .3s ease; z-index:60; max-width:92vw; text-align:center; }
+      .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <!-- ================= HEADER ================= -->
+      <header class="hero">
+        <div class="logo">
+          <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><path d="M30.5 6.5A15 15 0 1 0 33.5 20h-8.2a6.8 6.8 0 1 1-2.2-5.1z" fill="#35c4e8"/><circle cx="31.5" cy="29.5" r="3.4" fill="#35c4e8"/></svg>
+          <div><b>CBN</b><span>fiber</span></div>
+        </div>
+        <h1>Form Pelanggan CBN Palembang</h1>
+        <p>Isi data di bawah, lembar formulir pendaftaran + lembar Ketentuan Layanan langsung terisi otomatis dan salin deskripsi. Tinggal unduh atau kirim ke WhatsApp.</p>
+        <div class="steps"><span>1 · Isi data</span><span>2 · Cek lembar form</span><span>3 · Kirim / unduh</span></div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-text" id="progressText">0% terisi — 0 dari 10 data wajib</div>
+      </header>
+
+      <div class="layout">
+        <!-- ================= KOLOM FORM ================= -->
+        <div class="col-form">
+
+          <!-- 1. Data Pelanggan -->
+          <section class="card">
+            <h2><span class="num">1</span> Data Pelanggan</h2>
+            <p class="sub">Sesuai KTP yang masih berlaku. Siapkan juga foto KTP untuk dikirim ke sales.</p>
+
+            <label class="flabel" for="fNama">Nama lengkap <span class="req">*</span></label>
+            <input type="text" id="fNama" placeholder="Nama sesuai KTP" autocomplete="name" />
+            <div class="err" data-err="fNama">Nama lengkap wajib diisi.</div>
+
+            <div class="grid2">
+              <div>
+                <label class="flabel" for="fTempat">Tempat lahir <span class="req">*</span></label>
+                <input type="text" id="fTempat" placeholder="cth: Palembang" />
+                <div class="err" data-err="fTempat">Tempat lahir wajib diisi.</div>
+              </div>
+              <div>
+                <label class="flabel" for="fTgl">Tanggal lahir <span class="req">*</span></label>
+                <input type="date" id="fTgl" />
+                <div class="err" data-err="fTgl">Tanggal lahir wajib diisi.</div>
+              </div>
+            </div>
+
+            <label class="flabel" for="fNik">Nomor identitas (KTP) <span class="req">*</span></label>
+            <input type="tel" id="fNik" inputmode="numeric" maxlength="16" placeholder="16 digit nomor KTP" />
+            <div class="err" data-err="fNik">Nomor KTP harus 16 digit angka.</div>
+
+            <label class="flabel">Jenis kelamin <span class="req">*</span></label>
+            <div class="radio-row">
+              <label class="pick"><input type="radio" name="jk" value="Pria" /> Pria</label>
+              <label class="pick"><input type="radio" name="jk" value="Wanita" /> Wanita</label>
+            </div>
+            <div class="err" data-err="jk">Pilih jenis kelamin.</div>
+
+            <div class="grid2">
+              <div>
+                <label class="flabel" for="fTelpRumah">Telepon rumah</label>
+                <input type="tel" id="fTelpRumah" placeholder="Boleh dikosongkan" />
+              </div>
+              <div>
+                <label class="flabel" for="fHp">Telepon selular / WhatsApp <span class="req">*</span></label>
+                <input type="tel" id="fHp" inputmode="tel" placeholder="08xxxxxxxxxx" />
+                <div class="hint">Nomor ini jadi identitas akun di aplikasi myCBN.</div>
+                <div class="err" data-err="fHp">Nomor HP belum benar (9–15 digit).</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. Alamat Pemasangan -->
+          <section class="card">
+            <h2><span class="num">2</span> Alamat Pemasangan</h2>
+            <p class="sub">Alamat ini juga jadi alamat penagihan berlangganan.</p>
+
+            <label class="flabel" for="fAlamat">Alamat lengkap <span class="req">*</span></label>
+            <textarea id="fAlamat" placeholder="Jalan, nomor rumah, perumahan / kompleks"></textarea>
+            <div class="err" data-err="fAlamat">Alamat pemasangan wajib diisi.</div>
+
+            <div class="grid3 keep">
+              <div>
+                <label class="flabel" for="fRT">RT</label>
+                <input type="text" id="fRT" inputmode="numeric" maxlength="4" placeholder="000" />
+              </div>
+              <div>
+                <label class="flabel" for="fRW">RW</label>
+                <input type="text" id="fRW" inputmode="numeric" maxlength="4" placeholder="000" />
+              </div>
+              <div>
+                <label class="flabel" for="fPos">Kode pos</label>
+                <input type="text" id="fPos" inputmode="numeric" maxlength="5" placeholder="301xx" />
+              </div>
+            </div>
+
+            <label class="flabel">Status kepemilikan <span class="req">*</span></label>
+            <div class="radio-row">
+              <label class="pick"><input type="radio" name="status" value="Pemilik" /> Pemilik</label>
+              <label class="pick"><input type="radio" name="status" value="Penyewa" /> Penyewa</label>
+            </div>
+            <div class="err" data-err="status">Pilih status kepemilikan.</div>
+
+            <label class="flabel" for="fEmail">Alamat email <span class="req">*</span></label>
+            <input type="email" id="fEmail" placeholder="nama@email.com" autocomplete="email" />
+            <div class="err" data-err="fEmail">Alamat email belum benar.</div>
+
+            <label class="flabel" for="fHid">HID</label>
+            <input type="text" id="fHid" placeholder="Homepass ID" />
+          </section>
+
+          <!-- 3. Pilihan Paket -->
+          <section class="card">
+            <h2><span class="num">3</span> Pilihan Paket Layanan</h2>
+            <p class="sub">Minimal kontrak berlangganan 12 bulan. Harga paket CBN Fiber sudah termasuk paket Dens.TV, belum termasuk rental STB &amp; ONU.</p>
+
+            <label class="flabel">Jenis layanan <span class="req">*</span></label>
+            <div class="radio-row three">
+              <label class="pick"><input type="radio" name="layanan" value="CBN Fiber" checked /> CBN Fiber</label>
+              <label class="pick"><input type="radio" name="layanan" value="CBN Fiber Safe" /> CBN Fiber Safe</label>
+              <label class="pick"><input type="radio" name="layanan" value="CBN Fiber Pro" /> CBN Fiber Pro</label>
+            </div>
+            <div class="hint">CBN Fiber Safe termasuk Free Personal Cyber Insurance (AON &amp; Chubb). Harga CBN Fiber Safe &amp; CBN Fiber Pro belum diupdate — dikonfirmasi sales.</div>
+
+            <label class="flabel">Jenis harga <span class="req">*</span></label>
+            <div class="radio-row">
+              <label class="pick"><input type="radio" name="harga" value="Promo" checked /> Promo</label>
+              <label class="pick"><input type="radio" name="harga" value="Normal" /> Harga Normal</label>
+            </div>
+            <div class="hint">Harga Promo dan Harga Normal di bawah sudah termasuk PPN. Harga Normal hanya tersedia untuk paket 20, 100, dan 150 Mbps.</div>
+
+            <label class="flabel">Kecepatan paket <span class="req">*</span></label>
+            <div class="speed-grid" id="speedGrid"></div>
+            <div class="err" data-err="paket">Pilih kecepatan paket.</div>
+
+            <label class="flabel" for="fCustomSpeed">Atau kecepatan lain (Mbps)</label>
+            <input type="number" id="fCustomSpeed" min="1" placeholder="Isi bila tidak ada di atas" />
+          </section>
+
+          <!-- 4. Layanan Tambahan -->
+          <section class="card">
+            <h2><span class="num">4</span> Layanan Tambahan</h2>
+            <p class="sub">Boleh dikosongkan bila tidak perlu. Layanan tambahan dikenakan biaya tambahan.</p>
+            <label class="flabel">Paket add-on</label>
+            <label class="checkline"><input type="checkbox" class="addon" value="CBN Fiber July 2026 Package 1 (15 &amp; 20 Mbps) (1)" /> CBN Fiber July 2026 Package 1 (15 &amp; 20 Mbps) (1)</label>
+            <label class="checkline"><input type="checkbox" class="addon" value="CBN Fiber July 2026 Package 2 (100, 150 &amp; 200 Mbps) [1]" /> CBN Fiber July 2026 Package 2 (100, 150 &amp; 200 Mbps) [1]</label>
+            <label class="checkline"><input type="checkbox" class="addon" value="Trend Micro Maximum Security 1 Months – 1 Device (FREE) [1]" /> Trend Micro Maximum Security 1 Months – 1 Device (FREE) [1]</label>
+            <label class="flabel" for="fAddonLain">Add-on lain</label>
+            <input type="text" id="fAddonLain" placeholder="Nama add-on lain (bila ada)" />
+          </section>
+
+          <!-- 5. Tanda Tangan Sales -->
+          <section class="card">
+            <h2><span class="num">5</span> Tanda Tangan Sales</h2>
+            <p class="sub">Gambar tanda tangan sales pakai jari di kotaknya — hasilnya langsung pas di kolom sales di lembar form.</p>
+            <label class="flabel">Tanda tangan sales</label>
+            <canvas class="sig" id="sigSales" width="880" height="340"></canvas>
+            <div class="sig-actions">
+              <span class="hint">Tanda tangan sales, tampil besar di kolom sales di atas nama sales.</span>
+              <button type="button" class="btn ghost small" id="clearSigSales">Hapus</button>
+            </div>
+            <label class="flabel" for="fSales">Nama sales</label>
+            <input type="text" id="fSales" value="Febri Yanto" placeholder="Diisi sales" />
+          </section>
+
+          <!-- 6. Tanda Tangan Pelanggan -->
+          <section class="card">
+            <h2><span class="num">6</span> Tanda Tangan Pelanggan</h2>
+            <p class="sub">Untuk lembar kedua: Ketentuan Penyediaan Layanan CBN, Pasal 6 – Penutupan Layanan. Gambar tanda tangan pelanggan (user) pakai jari di kotaknya.</p>
+            <label class="flabel">Tanda tangan pelanggan (user)</label>
+            <canvas class="sig" id="sigCust" width="880" height="340"></canvas>
+            <div class="sig-actions">
+              <span class="hint">Tampil besar di bawah kata “Menyetujui” di lembar Ketentuan Layanan.</span>
+              <button type="button" class="btn ghost small" id="clearSigCust">Hapus</button>
+            </div>
+            <label class="flabel" for="fTglSetuju">Tanggal persetujuan</label>
+            <input type="date" id="fTglSetuju" />
+            <div class="hint">Otomatis hari ini. Nama di lembar ketentuan otomatis dari nama pelanggan di atas.</div>
+          </section>
+
+          <!-- 7. Deskripsi -->
+          <section class="card">
+            <h2><span class="num">7</span> Deskripsi</h2>
+            <p class="sub">Nama, tanggal lahir, NIK, alamat, nomor HP, email, dan HID otomatis dari data di atas; CAE otomatis dari nama sales. Susunannya terbentuk di pratinjau bawah dan dipakai persis untuk teks salinan + WhatsApp.</p>
+            <label class="flabel">Deskripsi (pratinjau)</label>
+            <pre class="desc" id="descPreview"></pre>
+            <div class="hint">Urutan No. HP / Email mengikuti paket: paket 20 Mbps No. HP dulu, paket lain Email dulu. Pukul, Username, Password, dan STB tetap kosong untuk diisi manual.</div>
+            <button type="button" class="btn block" id="btnCopy1" style="margin-top:14px;">📋 Salin Deskripsi</button>
+          </section>
+
+          <!-- Kirim / Unduh -->
+          <section class="card">
+            <h2><span class="num ok">✓</span> Kirim / Unduh</h2>
+            <p class="sub">Cek dulu lembar form di samping (di HP: lembar form ada di bawah), lalu pilih cara kirim.</p>
+            <label class="flabel" for="fWaNumber">Nomor WhatsApp tujuan (opsional)</label>
+            <input type="tel" id="fWaNumber" inputmode="tel" placeholder="Kosongkan untuk pilih kontak, atau isi 62812xxxx" />
+            <div class="hint">Tombol Kirim WA membuka WhatsApp dengan teks deskripsi yang sudah terisi.</div>
+            <div class="btn-row">
+              <button type="button" class="btn" id="btnDl1a">⬇ Unduh Form Desk</button>
+              <button type="button" class="btn" id="btnDl2a">⬇ Unduh Form Layanan</button>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn green" id="btnWa">💬 Kirim WA</button>
+              <button type="button" class="btn ghost" id="btnCopy2">📋 Salin Deskripsi</button>
+            </div>
+            <button type="button" class="btn ghost block" id="btnReset" style="margin-top:12px;">🗑 Reset Form</button>
+            <div class="hint" style="margin-top:12px;">Isian form tersimpan otomatis sebagai draft di perangkat ini, jadi tidak hilang saat halaman dimuat ulang. Tombol Reset mengosongkan semuanya.</div>
+          </section>
+        </div>
+
+        <!-- ================= KOLOM LEMBAR ================= -->
+        <div class="col-sheet">
+          <div class="sheet-tools">
+            <button type="button" class="btn" id="btnDl1b">⬇ Unduh Form Desk</button>
+            <button type="button" class="btn" id="btnDl2b">⬇ Unduh Form Layanan</button>
+            <button type="button" class="btn green" id="btnWa2">💬 Kirim WA</button>
+          </div>
+
+          <!-- ===== SHEET 1 ===== -->
+          <div class="sheet" id="sheet1">
+            <div class="sheet-head">
+              <div>
+                <div class="sheet-logo"><i>●</i>CBN</div>
+                <div class="sheet-title">FORMULIR PENDAFTARAN LAYANAN CBN<em>CBN service application form</em></div>
+              </div>
+              <div>
+                <div class="sheet-pt"><b>PT. Cyberindo Aditama</b><br/>Website: www.cbn.id<br/>Hotline: 1500 780</div>
+                <div class="salescode">Sales code <span class="cboxes" data-boxes="8"></span></div>
+              </div>
+            </div>
+
+            <div class="bar">DATA PELANGGAN / CUSTOMER DATA</div>
+            <div class="frow"><div class="flab">Nama Lengkap<em>Full Name</em></div><div class="fval"><span class="cboxes" id="sNama"></span></div></div>
+            <div class="frow"><div class="flab">Tempat/Tanggal Lahir<em>Place/Date of birth</em></div>
+              <div class="fval" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+                <span class="cboxes" id="sTempat"></span>
+                <span style="font-size:9.5px;font-style:italic;">dd/mm/yyyy</span>
+                <span class="cboxes" id="sTglDD"></span><span>/</span><span class="cboxes" id="sTglMM"></span><span>/</span><span class="cboxes" id="sTglYYYY"></span>
+              </div></div>
+            <div class="frow"><div class="flab">Nomor Identitas<em>ID Card No.</em></div>
+              <div class="fval" style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;">
+                <span class="cboxes" id="sNik"></span>
+                <span><b style="font-size:10px;">JENIS KELAMIN</b> <span style="font-style:italic;font-size:9.5px;">Gender</span><br/>
+                <span class="chk"><span class="box" id="sJkP"></span> Pria - Male</span>
+                <span class="chk"><span class="box" id="sJkW"></span> Wanita - Female</span></span>
+              </div></div>
+            <div class="frow"><div class="flab">Telepon Rumah<em>Home Phone</em></div><div class="fval"><span class="cboxes" id="sTelpRumah"></span></div></div>
+            <div class="frow"><div class="flab">Telepon Selular<em>Mobile Phone</em></div><div class="fval"><span class="cboxes" id="sHp"></span></div></div>
+            <p class="mini" style="margin:6px 0 0;">Data yang tercantum harus sesuai identitas pelanggan yang berlaku. Semua pelanggan baru CBN wajib menyertakan salinan identitas yang berlaku. <i>The data declared above must be valid. All CBN subscribers are required to attach a copy of valid ID Card.</i> &nbsp;·&nbsp; Nomor telepon yang tercantum akan digunakan sebagai identitas akun Aplikasi myCBN. <i>The phone number provided will be used as your account identifier in myCBN App.</i></p>
+
+            <div class="bar">ALAMAT PEMASANGAN / INSTALLATION ADDRESS</div>
+            <div class="frow"><div class="flab">Alamat Pemasangan<em>Installation Address</em></div><div class="fval"><span class="cboxes" id="sAlamat"></span></div></div>
+            <div class="frow"><div class="flab"></div>
+              <div class="fval" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;">
+                <span>RT <span class="cboxes" id="sRT"></span></span>
+                <span>RW <span class="cboxes" id="sRW"></span></span>
+                <span><b style="font-size:10px;">KODE POS</b> <i style="font-size:9.5px;">Zip Code</i> <span class="cboxes" id="sPos"></span></span>
+              </div></div>
+            <div class="frow"><div class="flab">Status Kepemilikan<em>Ownership Status</em></div>
+              <div class="fval"><span class="chk"><span class="box" id="sStP"></span> Pemilik - Owner</span><span class="chk"><span class="box" id="sStS"></span> Penyewa - Renter</span></div></div>
+            <div class="frow"><div class="flab">Alamat Email<em>Email Address</em></div><div class="fval"><span class="cboxes" id="sEmail"></span></div></div>
+            <p class="mini" style="margin:6px 0 0;">Alamat pemasangan di atas akan berlaku sebagai alamat penagihan biaya berlangganan Anda. Jika alamat penagihan berbeda dengan alamat pemasangan, maka tagihan akan dikirimkan via e-billing ke alamat email yang tercantum di atas. <i>Your installation address will also act as your billing address.</i></p>
+
+            <div class="cols2">
+              <div>
+                <div class="bar">PILIHAN PAKET LAYANAN / SERVICE PACKAGE OPTIONS</div>
+                <div><span class="chk"><span class="box" id="sLayFiber"></span> <b>CBN Fiber</b> <span id="sSpeedFiber">..........</span> Mbps</span></div>
+                <div style="margin-top:5px;"><span class="chk"><span class="box" id="sLaySafe"></span> <b>CBN Fiber Safe</b> <span id="sSpeedSafe">..........</span> Mbps</span>
+                  <div class="mini" style="margin-left:18px;">paket termasuk Free Personal Cyber Insurance Supported by AON and Chubb</div></div>
+                <div style="margin-top:5px;"><span class="chk"><span class="box" id="sLayPro"></span> <b>CBN Fiber Pro</b> <span id="sSpeedPro">..........</span> Mbps</span></div>
+                <p style="margin:8px 0 0;font-size:11px;"><b id="sPriceLine"></b></p>
+                <p class="mini" style="margin-top:6px;">Minimal kontrak berlangganan 12 bulan. Penambahan layanan dan perangkat lainnya akan dikenakan biaya tambahan. Harga paket CBN Fiber sudah termasuk paket Dens.TV. Harga belum termasuk rental Dens.TV SmartBox dan ONU. Untuk keterangan lebih lanjut silakan mengunjungi: https://www.cbn.id/personal/support/terms-of-service.html<br/><i>Minimum contract for 12 months. Additional services and devices will be charged. CBN Fiber package price includes Dens.TV package. Price not included Dens.TV SmartBox and ONU rental fee.</i></p>
+
+                <div class="bar">PEMBAYARAN VIA KARTU KREDIT / CC PAYMENT METHOD</div>
+                <p style="margin:4px 0;font-size:10.5px;">Nama pada kartu - <i>Name on card</i> : ........................................................</p>
+                <p style="margin:4px 0;font-size:10.5px;">Nomor kartu - <i>Card number</i> : ........................................................</p>
+                <p style="margin:4px 0;font-size:10.5px;">Masa berlaku - <i>Expiry date</i> : .................................... (MM/YYYY)</p>
+                <p style="margin:4px 0;font-size:10.5px;">Nama Bank - <i>Bank Name</i> : ........................ Visa | Mastercard | BCA Card | JCB BCA</p>
+                <p style="margin:4px 0;font-size:10.5px;"><span class="box"></span> Saya memberikan wewenang kepada PT. Cyberindo Aditama untuk melakukan penagihan melalui kartu kredit saya untuk segala biaya layanan CBN yang saya gunakan selama masa berlangganan.</p>
+                <p class="mini">Apabila pembayaran Autopay gagal karena kartu tidak valid/tidak aktif/terblokir, bank berhak membebankan tagihan kepada Kartu Kredit Anda yang masih aktif. Pembayaran Autodebet Credit Card wajib tanda tangan basah pada form ini + copy halaman depan kartu &amp; copy ID yang masih berlaku. Metode pembayaran lainnya: https://www.cbn.id/payment-methods.html. Total biaya yang dicantumkan berlaku untuk pembayaran pertama dan harus dilunasi maksimal 10 hari setelah aktivasi.</p>
+              </div>
+
+              <div>
+                <div class="bar">PILIHAN LAYANAN TAMBAHAN / ADDITIONAL SERVICE OPTIONS</div>
+                <p style="margin:4px 0;"><b>PERANGKAT TAMBAHAN – <i>ADDITIONAL DEVICES</i></b></p>
+                <p style="margin:3px 0;"><span class="box"></span> Wireless Router .............................. <span class="box"></span><span class="box"></span> Unit</p>
+                <p style="margin:3px 0;"><span class="box"></span> Set Top Box (STB) .............................. <span class="box"></span><span class="box"></span> Unit</p>
+                <p style="margin:3px 0;"><span class="box"></span> .............................................................. <span class="box"></span><span class="box"></span> Unit</p>
+                <p style="margin:10px 0 4px;"><b>PAKET ADD-ON (Layanan Tambahan) – <i>ADD-ON PACKAGES (Value Added Services)</i></b></p>
+                <p style="margin:3px 0;"><span class="box" id="sAddon1"></span> CBN Fiber July 2026 Package 1 (15 &amp; 20 Mbps) (1)</p>
+                <p style="margin:3px 0;"><span class="box" id="sAddon2"></span> CBN Fiber July 2026 Package 2 (100, 150 &amp; 200 Mbps) [1]</p>
+                <p style="margin:3px 0;"><span class="box" id="sAddon3"></span> Trend Micro Maximum Security 1 Months – 1 Device (FREE) [1]</p>
+                <p style="margin:3px 0;" id="sAddonLainRow"></p>
+
+                <div class="bar">PERINCIAN BIAYA / PAYMENT DETAILS</div>
+                <p class="mini" style="text-align:right;margin:0 0 4px;"><i>Bagian ini akan diisi oleh CBN – to be completed by CBN</i></p>
+                <table class="pay">
+                  <tr><td>Biaya Pemasangan - <i>installation charges</i></td><td class="amt"></td></tr>
+                  <tr><td>Biaya Paket - <i>monthly charges</i></td><td class="amt" id="sBiayaPaket"></td></tr>
+                  <tr><td>Biaya Tambahan - <i>additional charges</i></td><td class="amt"></td></tr>
+                  <tr><td>Biaya Services - <i>service charges</i></td><td class="amt"></td></tr>
+                  <tr><td>Biaya Add Ons - <i>add ons charges</i></td><td class="amt"></td></tr>
+                  <tr><td>Biaya Perangkat - <i>device charges</i></td><td class="amt"></td></tr>
+                  <tr><td>Biaya Lainnya - <i>other charges</i></td><td class="amt"></td></tr>
+                  <tr><td>PPN 11% - <i>VAT 11%</i></td><td class="amt" id="sPpnNote" style="font-family:Arial;font-size:9.5px;"></td></tr>
+                  <tr class="total"><td>TOTAL</td><td class="amt" id="sTotal"></td></tr>
+                </table>
+                <p class="mini" style="margin-top:6px;">Pelanggan <b>WAJIB</b> melakukan pembayaran melalui metode pembayaran resmi CBN yang tertera di https://www.cbn.id/id/support/tagihan-dan-pembayaran<br/><i>Customer <b>MUST</b> complete the payment through CBN official payment methods as listed on https://www.cbn.id/en/support/billing-and-payment</i><br/>Pelanggan tidak diperkenankan untuk melakukan pembayaran menggunakan tunai/transfer kepada staff CBN. <i>Customer is not allowed to make payment using cash/transfer to CBN staff.</i></p>
+              </div>
+            </div>
+
+            <div class="cols2">
+              <div>
+                <div class="bar">AKTIVASI LAYANAN / SERVICE ACTIVATION</div>
+                <p class="mini">Username dan password ini akan digunakan untuk mengakses layanan internet, Dens.TV, DensPlay, GamePass, Lifestyle Pack, STB, Weekly Diamond Pass, dan Member Center Anda. Username diawali dengan huruf dan diakhiri dengan huruf atau angka, minimal 3 karakter dan maksimal 16 karakter. Harus berupa huruf kecil dan/atau simbol garis bawah (_), simbol minus (-).</p>
+                <p style="margin:8px 0 4px;"><b>USERNAME</b></p>
+                <span class="cboxes" data-boxes="18"></span> <span style="font-size:11px;">@ cbn.net.id</span>
+                <div style="border:1px solid #7d93a8;padding:8px;margin-top:10px;" class="mini">Syarat dan ketentuan : Saya dengan ini menyatakan bahwa semua keterangan yang diisi adalah benar, serta menerima dan bersedia untuk terikat pada seluruh ketentuan berlangganan yang telah ditetapkan CBN seperti yang tertera pada https://www.cbn.id/terms-of-service.html — CBN berhak menolak permohonan berlangganan ini berdasarkan dengan peraturan dan ketentuan yang berlaku di CBN.</div>
+              </div>
+              <div>
+                <div class="bar">JADWAL PEMASANGAN / INSTALLATION SCHEDULE</div>
+                <p style="margin:4px 0;"><b>TANGGAL PEMASANGAN – <i>INSTALLATION DATE</i></b></p>
+                <p style="margin:4px 0;font-size:10.5px;"><i>Hari – day</i> &nbsp; <span class="cboxes" data-boxes="8"></span> &nbsp; dd/mm/yyyy <span class="cboxes" data-boxes="2"></span> / <span class="cboxes" data-boxes="2"></span> / <span class="cboxes" data-boxes="4"></span></p>
+                <p style="margin:8px 0 4px;"><b>WAKTU PEMASANGAN – <i>INSTALLATION TIME</i></b></p>
+                <p style="margin:4px 0;"><span class="chk"><span class="box"></span> 09.00–11.00</span><span class="chk"><span class="box"></span> 11.00–13.00</span><span class="chk"><span class="box"></span> 13.00–15.00</span><span class="chk"><span class="box"></span> 15.00–17.00</span></p>
+                <p class="mini">Jadwal pemasangan dapat berubah sewaktu-waktu sesuai dengan slot jadwal yang tersedia.</p>
+                <p style="margin:10px 0;font-size:10.5px;">Notes ........................................................................................</p>
+              </div>
+            </div>
+
+            <p style="margin:16px 0 0;font-size:11px;">Palembang, <span id="sDate1"></span></p>
+            <div class="sig-grid">
+              <div class="sig-cell">
+                <div class="sig-img"><img id="sSigCust1" alt="" /></div>
+                <div class="sig-line">Tanda tangan pelanggan – <i>customer signature</i><br/><span id="sCustName1"></span></div>
+              </div>
+              <div class="sig-cell">
+                <div class="sig-img"><img id="sSigSales1" alt="" /></div>
+                <div class="sig-line">Tanda tangan sales – <i>sales signature</i><br/><span id="sSalesName1">Febri Yanto</span></div>
+              </div>
+              <div class="sig-cell">
+                <div class="sig-img"></div>
+                <div class="sig-line"><b>RM. Rocky Ariansyah, SE</b><br/>Tanda tangan sales SPV – <i>sales SPV signature</i></div>
+              </div>
+            </div>
+            <p class="mini" style="text-align:right;margin:10px 0 0;">F 0001/CA-ONT/BCC-PIC/VI/2026/1.0</p>
+          </div>
+
+          <!-- ===== SHEET 2 ===== -->
+          <div class="sheet" id="sheet2">
+            <div style="text-align:right;"><span class="sheet-logo"><i>●</i>CBN</span></div>
+            <div class="sheet2-title">KETENTUAN PENYEDIAAN LAYANAN CBN</div>
+            <div class="sheet2-body">
+              <p class="pasal">Pasal 6 - Penutupan Layanan</p>
+              <ol>
+                <li>CBN berhak untuk memutuskan Layanan sebelum Pelanggan menyatakan untuk melakukan pengakhiran masa berlangganan dalam keadaan:
+                  <ol>
+                    <li>Pelanggan lalai melunasi kewajibannya sesuai dengan prosedur dan ketetuan yang ditentukan oleh CBN;</li>
+                    <li>Pelanggan telah melakukan pelanggaran terhadap larangan-larangan sebagaimana yang tercantum dalam Ketentuan Penyediaan Layanan CBN;</li>
+                    <li>Adanya permintaan dari pejabat penyidik negara guna kepentingan penyidikan sesuai dengan peraturan dan ketetentuan hukum yang berlaku di Negara Republik Indonesia; Dalam hal terjadinya pengakhiran Layanan, CBN dan Pelanggan sepakat untuk mengesampingkan ketentuan Pasal 1266 dan 1267 KUHPerdata</li>
+                  </ol>
+                </li>
+                <li>Pemutusan Layanan sebagaimana dijelaskan pada pasal 6 ayat 1, akan diikuti/didahului dengan pemberitahuan/peringatan sebelumnya kepada Pelanggan.</li>
+                <li><b>Minimum masa berlangganan adalah 12 (dua belas) bulan, apabila sewaktu-waktu Pelanggan menginginkan pengakhiran Layanan sebelum 12 (dua belas) bulan masa berlangganan, maka Pelanggan wajib terlebih dahulu memberikan pemberitahuan tertulis selambat-lambatnya 14 (empat belas) hari sebelum tanggal pemutusan dan wajib membayar biaya penalti sebesar Rp 1.000.000,- (satu juta rupiah).</b></li>
+                <li>Pemutusan layanan akibat permintaan atau kelalaian Pelanggan dalam memenuhi ketentuan ini tidak menghapuskan kewajiban yang terhutang atas penggunaan layanan.</li>
+              </ol>
+              <p style="margin-top:16px;">Dengan ini saya menyatakan bahwa menerima dan bersedia untuk terikat pada seluruh ketentuan berlangganan yang telah di tetapkan CBN.</p>
+              <div class="menyetujui">Menyetujui</div>
+              <div class="sig2-img"><img id="sSigCust2" alt="" /></div>
+              <div class="dots">........................................</div>
+              <div class="nama-tgl">
+                Nama &nbsp;&nbsp;: <b id="sCustName2"></b><br/>
+                Tanggal : Palembang, <span id="sDate2"></span>
+              </div>
+            </div>
+          </div>
+
+          <p class="sheet-note">Dua lembar di atas terisi otomatis dari data yang Anda ketik: lembar 1 formulir pendaftaran, lembar 2 Ketentuan Penyediaan Layanan (Pasal 6) dengan tanda tangan pelanggan. Unduh Form Desk untuk lembar formulir pendaftaran dan Unduh Form Layanan untuk lembar ketentuan, atau kirim langsung ke WhatsApp sales.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reset modal -->
+    <div class="modal-back" id="resetModal">
+      <div class="modal">
+        <h3>Kosongkan semua isian?</h3>
+        <p>Semua data pelanggan, pilihan paket, dan tanda tangan yang tersimpan sebagai draft di perangkat ini akan dihapus dan form kembali kosong.</p>
+        <div class="btn-row">
+          <button type="button" class="btn ghost" id="resetCancel">Batal</button>
+          <button type="button" class="btn danger" id="resetConfirm">Ya, Kosongkan</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+      (function(){
+        "use strict";
+        var $ = function(id){ return document.getElementById(id); };
+        var BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+        var LS_KEY = "formCbnPalembangDraft.v1";
+
+        var PACKAGES = {
+          "20":  { promo:174381, normal:193140, boost:40,  penarikan:"Juli 2026",    broadband:"20+20",     pkg:"CBN Fiber July 2026 Package 1 (15 & 20 Mbps)" },
+          "100": { promo:204351, normal:226440, boost:200, penarikan:"Agustus 2026", broadband:"100+100",   pkg:"CBN Fiber July 2026 Package 2 (100, 150 & 200 Mbps)" },
+          "150": { promo:221612, normal:259740, boost:300, penarikan:"Agustus 2026", broadband:"150+150",   pkg:"CBN Fiber July 2026 Package 2 (100, 150 & 200 Mbps)" },
+          "200": { promo:315962, normal:null,   boost:400, penarikan:"Agustus 2026", broadband:"200+200",   pkg:"CBN Fiber July 2026 Package 2 (100, 150 & 200 Mbps)" },
+          "300": { promo:386502, normal:null,   boost:600, penarikan:"Agustus 2026", broadband:"300+300",   pkg:"CBN Fiber July 2026 Package 2 (100, 150 & 200 Mbps)" }
+        };
+        var SPEEDS = ["20","100","150","200","300"];
+
+        /* ---------- Speed cards ---------- */
+        var grid = $("speedGrid");
+        SPEEDS.forEach(function(sp){
+          var lab = document.createElement("label");
+          lab.className = "speed"; lab.id = "speedCard" + sp;
+          lab.innerHTML = '<input type="radio" name="paket" value="' + sp + '" />' +
+            '<span class="mbps">' + sp + ' <small>Mbps</small></span>' +
+            '<div class="price" id="price' + sp + '"></div>' +
+            '<div class="boost" id="boost' + sp + '"></div>';
+          grid.appendChild(lab);
+        });
+
+        /* ---------- Helpers ---------- */
+        function fmtRp(n){ return "Rp" + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+        function val(id){ var el = $(id); return el ? el.value.trim() : ""; }
+        function radioVal(name){
+          var els = document.querySelectorAll('input[name="' + name + '"]');
+          for (var i=0;i<els.length;i++){ if (els[i].checked) return els[i].value; }
+          return "";
+        }
+        function setRadio(name, v){
+          var els = document.querySelectorAll('input[name="' + name + '"]');
+          for (var i=0;i<els.length;i++){ els[i].checked = (els[i].value === v); }
+        }
+        function fmtDateLong(iso){
+          if (!iso) return "";
+          var p = iso.split("-"); if (p.length !== 3) return "";
+          var d = parseInt(p[2],10), m = parseInt(p[1],10), y = p[0];
+          if (!d || m < 1 || m > 12) return "";
+          return d + " " + BULAN[m-1] + " " + y;
+        }
+        function todayISO(){
+          var t = new Date();
+          var mm = String(t.getMonth()+1).padStart(2,"0"), dd = String(t.getDate()).padStart(2,"0");
+          return t.getFullYear() + "-" + mm + "-" + dd;
+        }
+        function fillBoxes(el, text, min){
+          if (!el) return;
+          var t = (text || "").toUpperCase();
+          var n = Math.max(min || 0, t.length);
+          var html = "";
+          for (var i=0;i<n;i++){ html += '<span class="cb">' + (t[i] ? t[i].replace(/</g,"&lt;") : "&nbsp;") + "</span>"; }
+          el.innerHTML = html;
+        }
+        document.querySelectorAll("[data-boxes]").forEach(function(el){
+          var n = parseInt(el.getAttribute("data-boxes"),10), html = "";
+          for (var i=0;i<n;i++) html += '<span class="cb">&nbsp;</span>';
+          el.innerHTML = html;
+        });
+        function setBox(id, on){ var el = $(id); if (el) el.textContent = on ? "✓" : ""; }
+
+        var toastTimer = null;
+        function toast(msg){
+          var t = $("toast"); t.textContent = msg; t.classList.add("show");
+          clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+        }
+
+        /* ---------- Effective package ---------- */
+        function jenisHarga(){ return radioVal("harga") || "Promo"; }
+        function selectedSpeed(){
+          var custom = val("fCustomSpeed");
+          if (custom) return custom;
+          return radioVal("paket");
+        }
+        function priceFor(sp){
+          var p = PACKAGES[sp]; if (!p) return null;
+          return jenisHarga() === "Normal" ? p.normal : p.promo;
+        }
+
+        /* ---------- Description ---------- */
+        function buildDesc(){
+          var sp = radioVal("paket");
+          var custom = val("fCustomSpeed");
+          var eff = custom || sp;
+          var p = PACKAGES[sp];
+          var penarikan, broadband, pkg;
+          if (custom){
+            var c = parseInt(custom,10);
+            penarikan = (c === 20) ? "Juli 2026" : "Agustus 2026";
+            broadband = custom + "+" + custom;
+            pkg = (c === 20) ? PACKAGES["20"].pkg : PACKAGES["100"].pkg;
+          } else if (p){
+            penarikan = p.penarikan; broadband = p.broadband; pkg = p.pkg;
+          } else {
+            penarikan = "Agustus 2026"; broadband = ""; pkg = "";
+          }
+          var lines = [];
+          lines.push("Fullname: " + val("fNama"));
+          lines.push("Tgl Lahir: " + fmtDateLong(val("fTgl")));
+          lines.push("NIK: " + val("fNik"));
+          lines.push("Alamat: " + val("fAlamat"));
+          if (String(eff) === "20"){
+            lines.push("No. HP: " + val("fHp"));
+            lines.push("Email: " + val("fEmail"));
+          } else {
+            lines.push("Email: " + val("fEmail"));
+            lines.push("No. HP: " + val("fHp"));
+          }
+          lines.push("Request Penarikan Fs: " + penarikan);
+          lines.push("Pukul: 10:00 Wib");
+          lines.push("---------------------------------");
+          lines.push("CBN Fiber Broadband " + broadband + " Mbps");
+          lines.push("---------------------------------");
+          lines.push("Username: ");
+          lines.push("Password: ");
+          lines.push("STB: ");
+          lines.push("CAE: " + val("fSales"));
+          lines.push("HID: " + val("fHid"));
+          lines.push("---------------------------------");
+          lines.push("Package: " + pkg);
+          lines.push("---------------------------------");
+          lines.push("");
+          lines.push("Terimakasih");
+          return lines.join("\n");
+        }
+
+        /* ---------- Render ---------- */
+        function renderSpeedCards(){
+          var normal = jenisHarga() === "Normal";
+          SPEEDS.forEach(function(sp){
+            var p = PACKAGES[sp];
+            var priceEl = $("price" + sp), boostEl = $("boost" + sp), card = $("speedCard" + sp);
+            var input = card.querySelector("input");
+            if (normal && p.normal === null){
+              priceEl.innerHTML = '<span class="na">Tidak tersedia</span>';
+              boostEl.textContent = "Harga Normal tidak tersedia untuk paket ini";
+              input.disabled = true; card.classList.add("disabled");
+            } else {
+              var pr = normal ? p.normal : p.promo;
+              priceEl.textContent = fmtRp(pr) + "/bln";
+              boostEl.textContent = "Speedboost up to " + p.boost + " Mbps";
+              input.disabled = false; card.classList.remove("disabled");
+            }
+          });
+          if (normal){
+            var cur = radioVal("paket");
+            if (cur && PACKAGES[cur].normal === null){ setRadio("paket", "150"); }
+          }
+        }
+
+        function render(){
+          renderSpeedCards();
+          var nama = val("fNama"), alamat = val("fAlamat");
+          fillBoxes($("sNama"), nama, 28);
+          fillBoxes($("sTempat"), val("fTempat"), 14);
+          var iso = val("fTgl"), dd = "", mm = "", yyyy = "";
+          if (iso){ var p = iso.split("-"); if (p.length===3){ yyyy=p[0]; mm=p[1]; dd=p[2]; } }
+          fillBoxes($("sTglDD"), dd, 2); fillBoxes($("sTglMM"), mm, 2); fillBoxes($("sTglYYYY"), yyyy, 4);
+          fillBoxes($("sNik"), val("fNik"), 16);
+          setBox("sJkP", radioVal("jk") === "Pria"); setBox("sJkW", radioVal("jk") === "Wanita");
+          fillBoxes($("sTelpRumah"), val("fTelpRumah"), 14);
+          fillBoxes($("sHp"), val("fHp"), 15);
+          fillBoxes($("sAlamat"), alamat, 55);
+          fillBoxes($("sRT"), val("fRT"), 3); fillBoxes($("sRW"), val("fRW"), 3); fillBoxes($("sPos"), val("fPos"), 5);
+          setBox("sStP", radioVal("status") === "Pemilik"); setBox("sStS", radioVal("status") === "Penyewa");
+          fillBoxes($("sEmail"), val("fEmail"), 34);
+
+          var layanan = radioVal("layanan") || "CBN Fiber";
+          var sp = selectedSpeed();
+          setBox("sLayFiber", layanan === "CBN Fiber");
+          setBox("sLaySafe", layanan === "CBN Fiber Safe");
+          setBox("sLayPro", layanan === "CBN Fiber Pro");
+          $("sSpeedFiber").textContent = layanan === "CBN Fiber" && sp ? sp : "..........";
+          $("sSpeedSafe").textContent = layanan === "CBN Fiber Safe" && sp ? sp : "..........";
+          $("sSpeedPro").textContent = layanan === "CBN Fiber Pro" && sp ? sp : "..........";
+
+          var pr = priceFor(radioVal("paket"));
+          if (!val("fCustomSpeed") && pr !== null && radioVal("paket")){
+            $("sPriceLine").textContent = layanan + " " + radioVal("paket") + " Mbps — " + fmtRp(pr) + "/bln (" + (jenisHarga()==="Normal" ? "Harga Normal" : "Promo") + ", sudah termasuk PPN)";
+            $("sBiayaPaket").textContent = fmtRp(pr);
+            $("sTotal").textContent = fmtRp(pr);
+            $("sPpnNote").textContent = "sudah termasuk PPN";
+          } else if (val("fCustomSpeed")){
+            $("sPriceLine").textContent = layanan + " " + val("fCustomSpeed") + " Mbps — harga dikonfirmasi sales";
+            $("sBiayaPaket").textContent = ""; $("sTotal").textContent = ""; $("sPpnNote").textContent = "";
+          } else {
+            $("sPriceLine").textContent = "";
+            $("sBiayaPaket").textContent = ""; $("sTotal").textContent = ""; $("sPpnNote").textContent = "";
+          }
+
+          var addons = [];
+          document.querySelectorAll(".addon").forEach(function(c){ if (c.checked) addons.push(c.value); });
+          setBox("sAddon1", addons.some(function(a){ return a.indexOf("Package 1") > -1; }));
+          setBox("sAddon2", addons.some(function(a){ return a.indexOf("Package 2") > -1; }));
+          setBox("sAddon3", addons.some(function(a){ return a.indexOf("Trend Micro") > -1; }));
+          $("sAddonLainRow").innerHTML = val("fAddonLain") ? '<span class="box">✓</span> ' + val("fAddonLain").replace(/</g,"&lt;") : "";
+
+          $("sSalesName1").textContent = val("fSales");
+          $("sCustName1").textContent = nama;
+          $("sCustName2").textContent = nama;
+          var tglSetuju = fmtDateLong(val("fTglSetuju"));
+          $("sDate1").textContent = tglSetuju;
+          $("sDate2").textContent = tglSetuju;
+
+          $("descPreview").textContent = buildDesc();
+
+          /* progress: 10 data wajib */
+          var checks = [
+            !!nama, !!val("fTempat"), !!iso,
+            /^\d{16}$/.test(val("fNik")),
+            !!radioVal("jk"),
+            /^\d{9,15}$/.test(val("fHp").replace(/[\s+-]/g,"")),
+            !!alamat, !!radioVal("status"),
+            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val("fEmail")),
+            !!(radioVal("paket") || val("fCustomSpeed"))
+          ];
+          var done = checks.filter(Boolean).length;
+          var pct = Math.round(done / checks.length * 100);
+          $("progressFill").style.width = pct + "%";
+          $("progressText").textContent = pct + "% terisi — " + done + " dari 10 data wajib";
+        }
+
+        /* ---------- Validation display ---------- */
+        function validate(){
+          var map = {
+            fNama: !!val("fNama"),
+            fTempat: !!val("fTempat"),
+            fTgl: !!val("fTgl"),
+            fNik: /^\d{16}$/.test(val("fNik")),
+            jk: !!radioVal("jk"),
+            fHp: /^\d{9,15}$/.test(val("fHp").replace(/[\s+-]/g,"")),
+            fAlamat: !!val("fAlamat"),
+            status: !!radioVal("status"),
+            fEmail: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val("fEmail")),
+            paket: !!(radioVal("paket") || val("fCustomSpeed"))
+          };
+          var firstBad = null;
+          Object.keys(map).forEach(function(k){
+            var e = document.querySelector('[data-err="' + k + '"]');
+            if (e) e.style.display = map[k] ? "none" : "block";
+            if (!map[k] && !firstBad) firstBad = k;
+          });
+          return { ok: !firstBad, firstBad: firstBad };
+        }
+
+        /* ---------- Signatures ---------- */
+        var sigData = { sales: "", cust: "" };
+        function setupSig(canvasId, imgIds, key){
+          var canvas = $(canvasId), ctx = canvas.getContext("2d");
+          ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#10243a";
+          var drawing = false, last = null;
+          function pos(e){
+            var r = canvas.getBoundingClientRect();
+            return { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) };
+          }
+          function sync(){
+            sigData[key] = canvas.toDataURL("image/png");
+            imgIds.forEach(function(id){ var im = $(id); if (im) im.src = sigData[key]; });
+            saveDraft();
+          }
+          canvas.addEventListener("pointerdown", function(e){ drawing = true; last = pos(e); canvas.setPointerCapture(e.pointerId); });
+          canvas.addEventListener("pointermove", function(e){
+            if (!drawing) return;
+            var p = pos(e);
+            ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+            last = p;
+          });
+          ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+            canvas.addEventListener(ev, function(){ if (drawing){ drawing = false; sync(); } });
+          });
+          return {
+            clear: function(){ ctx.clearRect(0,0,canvas.width,canvas.height); sigData[key] = ""; imgIds.forEach(function(id){ var im=$(id); if(im) im.removeAttribute("src"); }); saveDraft(); },
+            load: function(dataUrl){
+              if (!dataUrl) return;
+              var img = new Image();
+              img.onload = function(){ ctx.clearRect(0,0,canvas.width,canvas.height); ctx.drawImage(img,0,0,canvas.width,canvas.height); sigData[key] = dataUrl; imgIds.forEach(function(id){ var im=$(id); if(im) im.src = dataUrl; }); };
+              img.src = dataUrl;
+            },
+            redraw: function(){ if (sigData[key]) this.load(sigData[key]); }
+          };
+        }
+        var sigSales = setupSig("sigSales", ["sSigSales1"], "sales");
+        var sigCust = setupSig("sigCust", ["sSigCust1","sSigCust2"], "cust");
+        $("clearSigSales").addEventListener("click", function(){ sigSales.clear(); });
+        $("clearSigCust").addEventListener("click", function(){ sigCust.clear(); });
+
+        /* ---------- Draft (localStorage) ---------- */
+        var TEXT_FIELDS = ["fNama","fTempat","fTgl","fNik","fTelpRumah","fHp","fAlamat","fRT","fRW","fPos","fEmail","fHid","fCustomSpeed","fAddonLain","fSales","fTglSetuju","fWaNumber"];
+        var saveTimer = null;
+        function saveDraft(){
+          clearTimeout(saveTimer);
+          saveTimer = setTimeout(function(){
+            try {
+              var d = { radio: {}, checks: [], sig: sigData };
+              TEXT_FIELDS.forEach(function(id){ d[id] = val(id); });
+              ["jk","status","layanan","harga","paket"].forEach(function(n){ d.radio[n] = radioVal(n); });
+              document.querySelectorAll(".addon").forEach(function(c, i){ if (c.checked) d.checks.push(i); });
+              localStorage.setItem(LS_KEY, JSON.stringify(d));
+            } catch(e){}
+          }, 250);
+        }
+        function loadDraft(){
+          try {
+            var raw = localStorage.getItem(LS_KEY);
+            if (!raw) return false;
+            var d = JSON.parse(raw);
+            TEXT_FIELDS.forEach(function(id){ if (typeof d[id] === "string" && $(id)) $(id).value = d[id]; });
+            if (d.radio){ Object.keys(d.radio).forEach(function(n){ if (d.radio[n]) setRadio(n, d.radio[n]); }); }
+            if (Array.isArray(d.checks)){
+              document.querySelectorAll(".addon").forEach(function(c, i){ c.checked = d.checks.indexOf(i) > -1; });
+            }
+            if (d.sig){ if (d.sig.sales) sigSales.load(d.sig.sales); if (d.sig.cust) sigCust.load(d.sig.cust); }
+            return true;
+          } catch(e){ return false; }
+        }
+
+        /* ---------- Events ---------- */
+        document.querySelectorAll("input, textarea, select").forEach(function(el){
+          el.addEventListener("input", function(){ render(); saveDraft(); });
+          el.addEventListener("change", function(){ render(); saveDraft(); });
+        });
+        document.querySelectorAll('input[name="paket"]').forEach(function(r){
+          r.addEventListener("change", function(){
+            $("fCustomSpeed").value = "";
+            /* auto-centang add-on yang sesuai paket */
+            var sp = radioVal("paket");
+            document.querySelectorAll(".addon").forEach(function(c){
+              if (c.value.indexOf("Package 1") > -1) c.checked = (sp === "20");
+              if (c.value.indexOf("Package 2") > -1) c.checked = (sp !== "20" && !!sp);
+            });
+            render(); saveDraft();
+          });
+        });
+        $("fCustomSpeed").addEventListener("input", function(){
+          if (val("fCustomSpeed")) setRadio("paket", "__none__");
+          render(); saveDraft();
+        });
+
+        /* ---------- Actions ---------- */
+        function copyDesc(){
+          var text = buildDesc();
+          function done(){ toast("Deskripsi disalin ✓"); }
+          if (navigator.clipboard && navigator.clipboard.writeText){
+            navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+          } else fallback();
+          function fallback(){
+            var ta = document.createElement("textarea");
+            ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand("copy"); done(); } catch(e){ toast("Gagal menyalin — salin manual dari pratinjau"); }
+            document.body.removeChild(ta);
+          }
+        }
+        $("btnCopy1").addEventListener("click", copyDesc);
+        $("btnCopy2").addEventListener("click", copyDesc);
+
+        function sendWa(){
+          var num = val("fWaNumber").replace(/[^\d]/g, "");
+          if (num && num.charAt(0) === "0") num = "62" + num.slice(1);
+          var url = "https://wa.me/" + num + "?text=" + encodeURIComponent(buildDesc());
+          window.open(url, "_blank");
+        }
+        $("btnWa").addEventListener("click", sendWa);
+        $("btnWa2").addEventListener("click", sendWa);
+
+        function downloadSheet(sheetId, filename){
+          var el = $(sheetId);
+          if (typeof html2canvas === "undefined"){ toast("Pustaka unduh belum termuat — cek koneksi lalu coba lagi"); return; }
+          toast("Menyiapkan gambar…");
+          html2canvas(el, { scale: 2, backgroundColor: "#ffffff", useCORS: true }).then(function(canvas){
+            var a = document.createElement("a");
+            a.download = filename;
+            a.href = canvas.toDataURL("image/jpeg", 0.92);
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            toast("Lembar terunduh sebagai JPG ✓");
+          }).catch(function(){ toast("Gagal membuat gambar — coba lagi"); });
+        }
+        ["btnDl1a","btnDl1b"].forEach(function(id){ $(id).addEventListener("click", function(){ downloadSheet("sheet1", "Form-Pendaftaran-CBN.jpg"); }); });
+        ["btnDl2a","btnDl2b"].forEach(function(id){ $(id).addEventListener("click", function(){ downloadSheet("sheet2", "Ketentuan-Layanan-CBN.jpg"); }); });
+
+        /* ---------- Reset ---------- */
+        $("btnReset").addEventListener("click", function(){ $("resetModal").classList.add("open"); });
+        $("resetCancel").addEventListener("click", function(){ $("resetModal").classList.remove("open"); });
+        $("resetModal").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("open"); });
+        $("resetConfirm").addEventListener("click", function(){
+          try { localStorage.removeItem(LS_KEY); } catch(e){}
+          TEXT_FIELDS.forEach(function(id){ $(id).value = ""; });
+          $("fSales").value = "Febri Yanto";
+          $("fTglSetuju").value = todayISO();
+          setRadio("jk", "__none__"); setRadio("status", "__none__");
+          setRadio("layanan", "CBN Fiber"); setRadio("harga", "Promo"); setRadio("paket", "20");
+          document.querySelectorAll(".addon").forEach(function(c, i){ c.checked = (i === 0); });
+          sigSales.clear(); sigCust.clear();
+          document.querySelectorAll(".err").forEach(function(e){ e.style.display = "none"; });
+          $("resetModal").classList.remove("open");
+          render(); saveDraft();
+          toast("Form dikosongkan");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        /* Validate on WA/download attempts (soft) */
+        ["btnWa","btnWa2"].forEach(function(id){
+          $(id).addEventListener("click", function(){ validate(); }, true);
+        });
+
+        /* ---------- Init ---------- */
+        if (!$("fTglSetuju").value) $("fTglSetuju").value = todayISO();
+        var hadDraft = loadDraft();
+        if (!$("fTglSetuju").value) $("fTglSetuju").value = todayISO();
+        if (!radioVal("paket") && !val("fCustomSpeed")) setRadio("paket", "20");
+        if (!hadDraft){
+          document.querySelectorAll(".addon").forEach(function(c, i){ if (i === 0) c.checked = true; });
+        }
+        render();
+      })();
+    </script>
+  </body>
+</html>
