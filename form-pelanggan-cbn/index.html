@@ -313,7 +313,7 @@
               <button type="button" class="btn ghost small" id="clearSigSales">Hapus</button>
             </div>
             <label class="flabel" for="fSales">Nama sales</label>
-            <input type="text" id="fSales" value="Febri Yanto" placeholder="Diisi sales" />
+            <input type="text" id="fSales" placeholder="Diisi sales" />
           </section>
 
           <!-- 6. Tanda Tangan Pelanggan -->
@@ -698,15 +698,19 @@
             /* PERINCIAN BIAYA — format persis referensi: harga dasar di
                Biaya Pemasangan, "Disc X%" di Biaya Paket (Promo saja),
                "Admin 5.000" di Biaya Tambahan, "PPN 11%" di Biaya
-               Services, TOTAL = (dasar/disc + 5.000) x 1,11. Tanpa "Rp". */
+               Services, TOTAL = (dasar/disc + 5.000) x 1,11. Tanpa "Rp".
+               Area nilai tabel terbentang x 1133-1614; seperti referensi,
+               nilai ditulis mulai KOLOM KEDUA area nilai (x 1415, sejajar
+               garis pemisah kolom kedua di referensi) — kolom pertama
+               area nilai dibiarkan kosong. */
             var cp2 = curPkg();
             if (cp2 && !val("fCustomSpeed")){
               var promoMode = jenisHarga() !== "Normal";
-              drawText(x, fmtNum(cp2.data.base), 1148, 1372, "700 20px Arial, sans-serif");
-              if (promoMode) drawText(x, "Disc " + cp2.data.disc + "%", 1148, 1400, "700 20px Arial, sans-serif");
-              drawText(x, "Admin 5.000", 1148, 1427, "700 20px Arial, sans-serif");
-              drawText(x, "PPN 11%", 1148, 1455, "700 20px Arial, sans-serif");
-              drawText(x, fmtNum(calcTotal(cp2.data, promoMode)), 1148, 1608, "700 26px Arial, sans-serif");
+              drawText(x, fmtNum(cp2.data.base), 1415, 1372, "700 20px Arial, sans-serif");
+              if (promoMode) drawText(x, "Disc " + cp2.data.disc + "%", 1415, 1400, "700 20px Arial, sans-serif");
+              drawText(x, "Admin 5.000", 1415, 1427, "700 20px Arial, sans-serif");
+              drawText(x, "PPN 11%", 1415, 1455, "700 20px Arial, sans-serif");
+              drawText(x, fmtNum(calcTotal(cp2.data, promoMode)), 1415, 1608, "700 26px Arial, sans-serif");
             }
             /* Tanda tangan KECIL & hitam pekat, terpusat di kolomnya.
                Pelanggan: lebar maks 195px, tinggi maks 48px, sisi bawah tepat
@@ -721,7 +725,7 @@
             /* Tanggal SAJA tanpa nama kota: tutup titik-titik setelah label
                "Tanggal - date :" lalu tulis tanggal rapi sejajar label. */
             x.fillStyle = "#ffffff"; x.fillRect(172, 2146, 360, 34);
-            if (tglSetuju) drawText(x, tglSetuju, 188, 2171, "22px Arial, sans-serif");
+            if (tglSetuju) drawText(x, tglSetuju, 188, 2171, "18px Arial, sans-serif");
           }
           /* ===== Lembar 2: 1080x1150 ===== */
           var c2 = $("sheet2");
@@ -730,7 +734,7 @@
             y2.drawImage(bg2, 0, 0, 1080, 1150);
             drawSigCentered(y2, sigImgs.cust, 250, 993, 220, 82);
             if (nama) drawText(y2, nama.toUpperCase(), 245, 1028, "17px Arial, sans-serif");
-            if (tglSetuju) drawText(y2, tglSetuju.toUpperCase(), 245, 1058, "17px Arial, sans-serif");
+            if (tglSetuju) drawText(y2, tglSetuju.toUpperCase(), 245, 1058, "14px Arial, sans-serif");
           }
         }
 
@@ -781,7 +785,7 @@
         var sigData = { sales: "", cust: "" }; window.__sigDataRef = sigData;
         function setupSig(canvasId, key){
           var canvas = $(canvasId), ctx = canvas.getContext("2d");
-          ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#000000";
+          ctx.lineWidth = 11; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#000000";
           var drawing = false, last = null;
           function pos(e){
             var r = canvas.getBoundingClientRect();
@@ -838,7 +842,9 @@
             var raw = localStorage.getItem(LS_KEY);
             if (!raw) return false;
             var d = JSON.parse(raw);
-            TEXT_FIELDS.forEach(function(id){ if (typeof d[id] === "string" && $(id)) $(id).value = d[id]; });
+            TEXT_FIELDS.forEach(function(id){ if (id === "fSales") return; if (typeof d[id] === "string" && $(id)) $(id).value = d[id]; });
+            /* Nama sales selalu kosong saat halaman dibuka (tidak dipulihkan dari draft). */
+            if ($("fSales")) $("fSales").value = "";
             if (d.radio){ Object.keys(d.radio).forEach(function(n){ if (d.radio[n]) setRadio(n, d.radio[n]); }); }
             buildSpeedCards();
             if (d.radio && d.radio.paket) setRadio("paket", d.radio.paket);
@@ -976,7 +982,7 @@
         $("resetConfirm").addEventListener("click", function(){
           try { localStorage.removeItem(LS_KEY); } catch(e){}
           TEXT_FIELDS.forEach(function(id){ $(id).value = ""; });
-          $("fSales").value = "Febri Yanto";
+          $("fSales").value = "";
           $("fTglSetuju").value = todayISO();
           setRadio("jk", "__none__"); setRadio("status", "__none__");
           setRadio("layanan", "CBN Fiber"); setRadio("harga", "Promo");
