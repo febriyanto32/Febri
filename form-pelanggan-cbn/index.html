@@ -273,14 +273,14 @@
               <label class="pick"><input type="radio" name="layanan" value="CBN Fiber Safe" /> CBN Fiber Safe</label>
               <label class="pick"><input type="radio" name="layanan" value="CBN Fiber Pro" /> CBN Fiber Pro</label>
             </div>
-            <div class="hint">CBN Fiber Safe termasuk Free Personal Cyber Insurance (AON &amp; Chubb). Harga CBN Fiber Safe &amp; CBN Fiber Pro belum diupdate — dikonfirmasi sales.</div>
+            <div class="hint">CBN Fiber Safe termasuk Free Personal Cyber Insurance (AON &amp; Chubb). CBN Fiber Pro memakai harga &amp; kecepatan CBN Fiber. Pilihan kecepatan di bawah menyesuaikan jenis layanan yang dipilih.</div>
 
             <label class="flabel">Jenis harga <span class="req">*</span></label>
             <div class="radio-row">
               <label class="pick"><input type="radio" name="harga" value="Promo" checked /> Promo</label>
               <label class="pick"><input type="radio" name="harga" value="Normal" /> Harga Normal</label>
             </div>
-            <div class="hint">Harga Promo dan Harga Normal di bawah sudah termasuk PPN. Harga Normal hanya tersedia untuk paket 20, 100, dan 150 Mbps.</div>
+            <div class="hint">Harga Promo dan Harga Normal di bawah sudah termasuk admin Rp5.000 dan PPN 11%. Harga Normal tersedia untuk semua paket.</div>
 
             <label class="flabel">Kecepatan paket <span class="req">*</span></label>
             <div class="speed-grid" id="speedGrid"></div>
@@ -416,29 +416,56 @@
         var BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
         var LS_KEY = "formCbnPalembangDraft.v1";
 
-        var PACKAGES = {
-          "20":  { promo:174381, normal:193140, boost:40,  penarikan:"Juli 2026",    broadband:"20+20",     pkg:"CBN Fiber July 2026 Package 1 (15 & 20 Mbps)" },
-          "100": { promo:204351, normal:226440, boost:200, penarikan:"Agustus 2026", broadband:"100+100",   pkg:"CBN Fiber July 2026 Package 2 (100, 150 & 200 Mbps)" },
-          "150": { promo:221612, normal:259740, boost:300, penarikan:"Agustus 2026", broadband:"150+150",   pkg:"CBN Fiber July 2026 Package 2 (100, 150 & 200 Mbps)" },
-          "200": { promo:315962, normal:null,   boost:400, penarikan:"Agustus 2026", broadband:"200+200",   pkg:"CBN Fiber July 2026 Package 2 (100, 150 & 200 Mbps)" },
-          "300": { promo:386502, normal:null,   boost:600, penarikan:"Agustus 2026", broadband:"300+300",   pkg:"CBN Fiber July 2026 Package 2 (100, 150 & 200 Mbps)" }
+        /* Tabel harga resmi: dasar (Normal Price) + disc Promo.
+           TOTAL = (dasar setelah disc / dasar Normal + admin 5.000) x 1,11 (PPN). */
+        var FIBER_PKGS = {
+          "20":  { base:169000, disc:10, boostTotal:40,  broadband:"20+20" },
+          "100": { base:199000, disc:10, boostTotal:200, broadband:"100+100" },
+          "150": { base:229000, disc:15, boostTotal:300, broadband:"150+150" },
+          "200": { base:339000, disc:15, boostTotal:400, broadband:"200+200" },
+          "300": { base:429000, disc:20, boostTotal:500, broadband:"300+200" }
         };
-        var SPEEDS = ["20","100","150","200","300"];
+        var SAFE_PKGS = {
+          "20":  { base:189000,  disc:20, totalSpeed:40 },
+          "100": { base:219000,  disc:20, totalSpeed:125 },
+          "150": { base:249000,  disc:20, totalSpeed:175 },
+          "200": { base:359000,  disc:20, totalSpeed:250 },
+          "300": { base:449000,  disc:20, totalSpeed:350 },
+          "500": { base:799000,  disc:20, totalSpeed:500 },
+          "1000":{ base:1399000, disc:20, totalSpeed:1000 }
+        };
+        var FIBER_SPEEDS = ["20","100","150","200","300"];
+        var SAFE_SPEEDS = ["20","100","150","200","300","500","1000"];
+        function isSafe(){ return radioVal("layanan") === "CBN Fiber Safe"; }
+        function pkgSet(){ return isSafe() ? SAFE_PKGS : FIBER_PKGS; }
+        function speedList(){ return isSafe() ? SAFE_SPEEDS : FIBER_SPEEDS; }
+        function calcTotal(p, promo){
+          var dasar = promo ? p.base * (1 - p.disc / 100) : p.base;
+          return Math.round((dasar + 5000) * 1.11);
+        }
 
-        /* ---------- Speed cards ---------- */
+        /* ---------- Speed cards (menyesuaikan jenis layanan) ---------- */
         var grid = $("speedGrid");
-        SPEEDS.forEach(function(sp){
-          var lab = document.createElement("label");
-          lab.className = "speed"; lab.id = "speedCard" + sp;
-          lab.innerHTML = '<input type="radio" name="paket" value="' + sp + '" />' +
-            '<span class="mbps">' + sp + ' <small>Mbps</small></span>' +
-            '<div class="price" id="price' + sp + '"></div>' +
-            '<div class="boost" id="boost' + sp + '"></div>';
-          grid.appendChild(lab);
-        });
+        function buildSpeedCards(){
+          var keep = radioVal("paket");
+          grid.innerHTML = "";
+          speedList().forEach(function(sp){
+            var lab = document.createElement("label");
+            lab.className = "speed"; lab.id = "speedCard" + sp;
+            var title = sp === "1000" ? '1 <small>Gbps</small>' : sp + ' <small>Mbps</small>';
+            lab.innerHTML = '<input type="radio" name="paket" value="' + sp + '" />' +
+              '<span class="mbps">' + title + '</span>' +
+              '<div class="price" id="price' + sp + '"></div>' +
+              '<div class="boost" id="boost' + sp + '"></div>';
+            grid.appendChild(lab);
+          });
+          if (keep && pkgSet()[keep]) setRadio("paket", keep);
+        }
+        buildSpeedCards();
 
         /* ---------- Helpers ---------- */
-        function fmtRp(n){ return "Rp" + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+        function fmtNum(n){ return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+        function fmtRp(n){ return "Rp" + fmtNum(n); }
         function val(id){ var el = $(id); return el ? el.value.trim() : ""; }
         function radioVal(name){
           var els = document.querySelectorAll('input[name="' + name + '"]');
@@ -475,8 +502,13 @@
           return radioVal("paket");
         }
         function priceFor(sp){
-          var p = PACKAGES[sp]; if (!p) return null;
-          return jenisHarga() === "Normal" ? p.normal : p.promo;
+          var p = pkgSet()[sp]; if (!p) return null;
+          return calcTotal(p, jenisHarga() !== "Normal");
+        }
+        function curPkg(){
+          var sp = radioVal("paket");
+          var p = sp ? pkgSet()[sp] : null;
+          return p ? { key: sp, data: p } : null;
         }
 
         /* ---------- Description (susunan mengikuti situs referensi) ---------- */
@@ -500,7 +532,12 @@
           lines.push("Request Penarikan Fs : " + penarikan);
           lines.push("Pukul :  ");
           lines.push(sep);
-          lines.push("CBN Fiber Broadband   " + (selectedSpeed() || "") + "   Mbps");
+          var cp = curPkg();
+          if (isSafe()){
+            lines.push("CBN Fiber Safe " + (cp ? cp.data.totalSpeed : (selectedSpeed() || "")) + " Mbps");
+          } else {
+            lines.push("CBN Fiber Broadband   " + (cp ? cp.data.broadband : (selectedSpeed() || "")) + "   Mbps");
+          }
           lines.push(sep);
           lines.push("Username : ");
           lines.push("Password : ");
@@ -517,26 +554,17 @@
 
         /* ---------- Render ---------- */
         function renderSpeedCards(){
-          var normal = jenisHarga() === "Normal";
-          SPEEDS.forEach(function(sp){
-            var p = PACKAGES[sp];
-            var priceEl = $("price" + sp), boostEl = $("boost" + sp), card = $("speedCard" + sp);
-            var input = card.querySelector("input");
-            if (normal && p.normal === null){
-              priceEl.innerHTML = '<span class="na">Tidak tersedia</span>';
-              boostEl.textContent = "Harga Normal tidak tersedia untuk paket ini";
-              input.disabled = true; card.classList.add("disabled");
-            } else {
-              var pr = normal ? p.normal : p.promo;
-              priceEl.textContent = fmtRp(pr) + "/bln";
-              boostEl.textContent = "Speedboost up to " + p.boost + " Mbps";
-              input.disabled = false; card.classList.remove("disabled");
-            }
+          var promo = jenisHarga() !== "Normal";
+          var set = pkgSet();
+          speedList().forEach(function(sp){
+            var p = set[sp];
+            var priceEl = $("price" + sp), boostEl = $("boost" + sp);
+            if (!priceEl || !boostEl) return;
+            priceEl.textContent = fmtRp(calcTotal(p, promo)) + "/bln";
+            boostEl.textContent = isSafe()
+              ? "Kecepatan total " + p.totalSpeed + " Mbps"
+              : "Speedboost up to " + p.boostTotal + " Mbps";
           });
-          if (normal){
-            var cur = radioVal("paket");
-            if (cur && PACKAGES[cur].normal === null){ setRadio("paket", "150"); }
-          }
         }
 
         /* ---------- Canvas: foto form asli + timpa isian ---------- */
@@ -653,23 +681,32 @@
             var pkgX = { "CBN Fiber": 209, "CBN Fiber Safe": 226, "CBN Fiber Pro": 209 };
             drawCheck(x, 53, pkgY[layanan], 25);
             if (sp){
-              var shortName = layanan.replace("CBN ", "");
-              var ptxt = shortName + " " + sp + " Mbps \u2014 " + (price !== null ? fmtRp(price) + "/bln" : "harga dikonfirmasi sales");
-              drawText(x, ptxt, pkgX[layanan], pkgY[layanan] + 7, "700 21px Arial, sans-serif");
+              var cpk = curPkg();
+              var sheetSpeed = isSafe() && cpk ? String(cpk.data.totalSpeed) : sp;
+              drawText(x, sheetSpeed + " Mbps", pkgX[layanan], pkgY[layanan] + 7, "700 21px Arial, sans-serif");
             }
-            var addonY = [1156, 1192];
-            for (var ai = 0; ai < Math.min(2, addons.length); ai++){
-              drawCheck(x, 840, addonY[ai], 22);
+            var addonSlots = [ {cx:840, cy:1156}, {cx:840, cy:1192}, {cx:1235, cy:1156}, {cx:1235, cy:1192} ];
+            for (var ai = 0; ai < Math.min(4, addons.length); ai++){
+              var slot = addonSlots[ai];
+              drawCheck(x, slot.cx, slot.cy, 22);
               var atxt = addons[ai];
-              if (atxt.indexOf("Package 1") > -1) atxt = "CBN Fiber Package 1 (15 & 20 Mbps)";
-              else if (atxt.indexOf("Package 2") > -1) atxt = "CBN Fiber Package 2 (100, 150 & 200 Mbps)";
-              else if (atxt.indexOf("Trend Micro") > -1) atxt = "Trend Micro Maximum Security (FREE)";
-              if (ai === 1 && addons.length > 2) atxt += " +1";
-              drawText(x, atxt, 873, addonY[ai] + 6, "16px Arial, sans-serif");
+              if (atxt.indexOf("Package 1") > -1) atxt = "CBN Fiber July 2026 Package 1 (15 & 20 Mbps) (1)";
+              else if (atxt.indexOf("Package 2") > -1) atxt = "CBN Fiber July 2026 Package 2 (100, 150 & 200 Mbps) [1]";
+              else if (atxt.indexOf("Trend Micro") > -1) atxt = "Trend Micro Maximum Security 1 Months - 1 Device (FREE) [1]";
+              drawText(x, atxt, slot.cx + 33, slot.cy + 5, "13px Arial, sans-serif");
             }
-            if (price !== null){
-              drawText(x, fmtRp(price), 1602, 1373, "700 21px Arial, sans-serif", "right");
-              drawText(x, fmtRp(price), 1602, 1610, "700 25px Arial, sans-serif", "right");
+            /* PERINCIAN BIAYA — format persis referensi: harga dasar di
+               Biaya Pemasangan, "Disc X%" di Biaya Paket (Promo saja),
+               "Admin 5.000" di Biaya Tambahan, "PPN 11%" di Biaya
+               Services, TOTAL = (dasar/disc + 5.000) x 1,11. Tanpa "Rp". */
+            var cp2 = curPkg();
+            if (cp2 && !val("fCustomSpeed")){
+              var promoMode = jenisHarga() !== "Normal";
+              drawText(x, fmtNum(cp2.data.base), 1148, 1372, "700 20px Arial, sans-serif");
+              if (promoMode) drawText(x, "Disc " + cp2.data.disc + "%", 1148, 1400, "700 20px Arial, sans-serif");
+              drawText(x, "Admin 5.000", 1148, 1427, "700 20px Arial, sans-serif");
+              drawText(x, "PPN 11%", 1148, 1455, "700 20px Arial, sans-serif");
+              drawText(x, fmtNum(calcTotal(cp2.data, promoMode)), 1148, 1608, "700 26px Arial, sans-serif");
             }
             /* Tanda tangan digambar dulu; teks tanggal sesudahnya supaya tetap terbaca.
                Pelanggan: besar & terpusat di kolom kiri, tepat di atas garisnya.
@@ -798,6 +835,8 @@
             var d = JSON.parse(raw);
             TEXT_FIELDS.forEach(function(id){ if (typeof d[id] === "string" && $(id)) $(id).value = d[id]; });
             if (d.radio){ Object.keys(d.radio).forEach(function(n){ if (d.radio[n]) setRadio(n, d.radio[n]); }); }
+            buildSpeedCards();
+            if (d.radio && d.radio.paket) setRadio("paket", d.radio.paket);
             if (Array.isArray(d.checks)){
               document.querySelectorAll(".addon").forEach(function(c, i){ c.checked = d.checks.indexOf(i) > -1; });
             }
@@ -811,15 +850,25 @@
           el.addEventListener("input", function(){ render(); saveDraft(); });
           el.addEventListener("change", function(){ render(); saveDraft(); });
         });
-        document.querySelectorAll('input[name="paket"]').forEach(function(r){
+        function syncAddonForSpeed(){
+          var sp = radioVal("paket");
+          document.querySelectorAll(".addon").forEach(function(c){
+            if (c.value.indexOf("Package 1") > -1) c.checked = (sp === "20");
+            if (c.value.indexOf("Package 2") > -1) c.checked = (sp !== "20" && !!sp);
+          });
+        }
+        grid.addEventListener("change", function(e){
+          if (!e.target || e.target.name !== "paket") return;
+          $("fCustomSpeed").value = "";
+          /* auto-centang add-on yang sesuai paket: 20 Mbps -> Package 1, lainnya Package 2 */
+          syncAddonForSpeed();
+          render(); saveDraft();
+        });
+        document.querySelectorAll('input[name="layanan"]').forEach(function(r){
           r.addEventListener("change", function(){
-            $("fCustomSpeed").value = "";
-            /* auto-centang add-on yang sesuai paket */
-            var sp = radioVal("paket");
-            document.querySelectorAll(".addon").forEach(function(c){
-              if (c.value.indexOf("Package 1") > -1) c.checked = (sp === "20");
-              if (c.value.indexOf("Package 2") > -1) c.checked = (sp !== "20" && !!sp);
-            });
+            buildSpeedCards();
+            if (!radioVal("paket")) setRadio("paket", "20");
+            syncAddonForSpeed();
             render(); saveDraft();
           });
         });
@@ -925,7 +974,8 @@
           $("fSales").value = "Febri Yanto";
           $("fTglSetuju").value = todayISO();
           setRadio("jk", "__none__"); setRadio("status", "__none__");
-          setRadio("layanan", "CBN Fiber"); setRadio("harga", "Promo"); setRadio("paket", "20");
+          setRadio("layanan", "CBN Fiber"); setRadio("harga", "Promo");
+          buildSpeedCards(); setRadio("paket", "20");
           document.querySelectorAll(".addon").forEach(function(c, i){ c.checked = (i === 0); });
           sigSales.clear(); sigCust.clear();
           document.querySelectorAll(".err").forEach(function(e){ e.style.display = "none"; });
