@@ -90,6 +90,18 @@
       .speed.disabled{ opacity:.45; cursor:not-allowed; }
       .speed .na{ color:var(--red); font-weight:700; font-size:13px; }
 
+      .harga-off{ opacity:.45; pointer-events:none; }
+      .harga-off .pick{ cursor:not-allowed; }
+      .adv-table-wrap{ margin-top:16px; border:1.5px solid var(--line); border-radius:12px; overflow:hidden; }
+      .adv-table-wrap h3{ margin:0; background:var(--blue-deep); color:#fff; font-size:14px; padding:10px 14px; letter-spacing:.2px; }
+      .adv-table{ width:100%; border-collapse:collapse; font-size:13px; }
+      .adv-table th,.adv-table td{ padding:8px 10px; border-bottom:1px solid var(--line); text-align:right; }
+      .adv-table th{ background:#e8f3fd; color:var(--ink); font-size:12.5px; text-align:right; }
+      .adv-table th:first-child,.adv-table td:first-child{ text-align:left; font-weight:700; }
+      .adv-table tr:last-child td{ border-bottom:none; }
+      .adv-table tr.sel td{ background:#e8f3fd; }
+      .adv-table .promo{ color:#c0392b; font-weight:800; }
+      @media (max-width:520px){ .adv-table{ font-size:12px; } .adv-table th,.adv-table td{ padding:7px 6px; } }
       .checkline{ display:flex; align-items:center; gap:11px; border:1.5px solid var(--line); background:var(--field);
         border-radius:10px; padding:12px 14px; cursor:pointer; font-size:14px; margin-top:10px; min-height:48px; }
       .checkline input{ width:19px; height:19px; accent-color:var(--blue); flex:0 0 auto; margin:0; }
@@ -275,16 +287,34 @@
             </div>
             <div class="hint">CBN Fiber Safe termasuk Free Personal Cyber Insurance (AON &amp; Chubb). CBN Fiber Pro hanya ada 100 &amp; 200 Mbps tanpa diskon — harga Promo dan Harga Normal sama. Pilihan kecepatan di bawah menyesuaikan jenis layanan yang dipilih.</div>
 
+            <div id="hargaWrap">
             <label class="flabel">Jenis harga <span class="req">*</span></label>
             <div class="radio-row">
               <label class="pick"><input type="radio" name="harga" value="Promo" checked /> Promo</label>
               <label class="pick"><input type="radio" name="harga" value="Normal" /> Harga Normal</label>
             </div>
-            <div class="hint">Harga Promo dan Harga Normal di bawah sudah termasuk admin Rp5.000 dan PPN 11%. Harga Normal tersedia untuk semua paket.</div>
+            <div class="hint">Harga Promo dan Harga Normal di bawah sudah termasuk admin Rp5.000 dan PPN 11%. Harga Normal tersedia untuk semua paket. Saat Advance Payment dipilih, jenis harga tidak berlaku — Advance memakai harga dasar tanpa diskon.</div>
+            </div>
+
+            <div id="advanceWrap">
+            <label class="flabel">Advance Payment — khusus CBN Fiber</label>
+            <div class="radio-row three">
+              <label class="pick"><input type="radio" name="advance" value="0" checked /> Bulanan</label>
+              <label class="pick"><input type="radio" name="advance" value="6" /> Bayar 6 Gratis 1</label>
+              <label class="pick"><input type="radio" name="advance" value="12" /> Bayar 12 Gratis 3</label>
+            </div>
+            <div class="hint">Hanya untuk CBN Fiber. Rumus: (harga dasar × jumlah bulan + Admin Rp5.000) × PPN 11%, tanpa diskon. Bayar 6 = 6 bulan + gratis 1 bulan, Bayar 12 = 12 bulan + gratis 3 bulan. Untuk CBN Fiber Safe &amp; Pro menu ini tidak tersedia.</div>
+            </div>
 
             <label class="flabel">Kecepatan paket <span class="req">*</span></label>
             <div class="speed-grid" id="speedGrid"></div>
             <div class="err" data-err="paket">Pilih kecepatan paket.</div>
+
+            <div class="adv-table-wrap" id="advTableWrap">
+              <h3>DAFTAR HARGA ADVANCE PAYMENT — CBN FIBER</h3>
+              <table class="adv-table" id="advTable" aria-label="Daftar harga Advance Payment CBN Fiber"></table>
+              <div class="hint" style="padding:8px 10px 10px;">Harga dasar dari tabel resmi CBN. Harga standar/bulan = (dasar + 5.000) × 1,11. Advance = (dasar × bulan + 5.000) × 1,11 — sudah termasuk PPN, gratis biaya pemasangan.</div>
+            </div>
 
             <label class="flabel" for="fCustomSpeed">Atau kecepatan lain (Mbps)</label>
             <input type="number" id="fCustomSpeed" min="1" placeholder="Isi bila tidak ada di atas" />
@@ -452,6 +482,19 @@
           var dasar = promo ? p.base * (1 - p.disc / 100) : p.base;
           return Math.round((dasar + 5000) * 1.11);
         }
+        function isFiber(){ return radioVal("layanan") === "CBN Fiber"; }
+        function advanceMonths(){
+          if (!isFiber()) return 0;
+          var v = parseInt(radioVal("advance") || "0", 10);
+          return (v === 6 || v === 12) ? v : 0;
+        }
+        function isAdvance(){ return advanceMonths() > 0; }
+        function calcAdvanceTotal(p, months){
+          return Math.round((p.base * months + 5000) * 1.11);
+        }
+        function advanceLabel(months){
+          return months === 12 ? "Advance Payment: 12 Bulan (Gratis 3 Bulan)" : "Advance Payment: 6 Bulan (Gratis 1 Bulan)";
+        }
 
         /* ---------- Speed cards (menyesuaikan jenis layanan) ---------- */
         var grid = $("speedGrid");
@@ -512,6 +555,7 @@
         }
         function priceFor(sp){
           var p = pkgSet()[sp]; if (!p) return null;
+          if (isAdvance()) return calcAdvanceTotal(p, advanceMonths());
           return calcTotal(p, jenisHarga() !== "Normal");
         }
         function curPkg(){
@@ -549,6 +593,7 @@
           } else {
             lines.push("CBN Fiber Broadband   " + (cp ? cp.data.broadband : (selectedSpeed() || "")) + "   Mbps");
           }
+          if (isAdvance()) lines.push(advanceLabel(advanceMonths()));
           lines.push(sep);
           lines.push("Username : ");
           lines.push("Password : ");
@@ -566,11 +611,17 @@
         /* ---------- Render ---------- */
         function renderSpeedCards(){
           var promo = jenisHarga() !== "Normal";
+          var adv = advanceMonths();
           var set = pkgSet();
           speedList().forEach(function(sp){
             var p = set[sp];
             var priceEl = $("price" + sp), boostEl = $("boost" + sp);
             if (!priceEl || !boostEl) return;
+            if (adv > 0){
+              priceEl.textContent = fmtRp(calcAdvanceTotal(p, adv));
+              boostEl.textContent = (adv === 12 ? "Bayar 12 Gratis 3" : "Bayar 6 Gratis 1") + " • Speedboost up to " + p.boostTotal + " Mbps";
+              return;
+            }
             priceEl.textContent = fmtRp(calcTotal(p, promo)) + "/bln";
             boostEl.textContent = isPro()
               ? "Paket Fiber Pro"
@@ -578,6 +629,31 @@
                 ? "Kecepatan total " + p.totalSpeed + " Mbps"
                 : "Speedboost up to " + p.boostTotal + " Mbps");
           });
+        }
+        function renderAdvanceTable(){
+          var wrap = $("advTableWrap"), tbl = $("advTable");
+          if (!wrap || !tbl) return;
+          if (!isFiber()){ wrap.style.display = "none"; return; }
+          wrap.style.display = "";
+          var sel = radioVal("paket");
+          var html = "<thead><tr><th>Paket</th><th>Speed Booster</th><th>Harga Standar /bulan</th><th>Bayar 6 Gratis 1</th><th>Bayar 12 Gratis 3</th></tr></thead><tbody>";
+          FIBER_SPEEDS.forEach(function(sp){
+            var p = FIBER_PKGS[sp];
+            html += "<tr" + (sp === sel ? ' class="sel"' : "") + "><td>Fiber " + sp + "</td><td>" + p.boostTotal + " Mbps</td><td>" + fmtRp(calcTotal(p, false)) + "</td><td class=\"promo\">" + fmtRp(calcAdvanceTotal(p, 6)) + "</td><td class=\"promo\">" + fmtRp(calcAdvanceTotal(p, 12)) + "</td></tr>";
+          });
+          html += "</tbody>";
+          tbl.innerHTML = html;
+        }
+        function syncAdvanceUI(){
+          var fiber = isFiber();
+          var advWrap = $("advanceWrap");
+          if (advWrap) advWrap.style.display = fiber ? "" : "none";
+          if (!fiber && radioVal("advance") !== "0") setRadio("advance", "0");
+          var adv = isAdvance();
+          var hw = $("hargaWrap");
+          if (hw) hw.classList.toggle("harga-off", adv);
+          document.querySelectorAll('input[name="harga"]').forEach(function(r){ r.disabled = adv; });
+          document.querySelectorAll('input[name="advance"]').forEach(function(r){ r.disabled = !fiber; });
         }
 
         /* ---------- Canvas: foto form asli + timpa isian ---------- */
@@ -724,13 +800,22 @@
                kolom pertama area nilai dibiarkan kosong. */
             var cp2 = curPkg();
             if (cp2 && !val("fCustomSpeed")){
-              var promoMode = jenisHarga() !== "Normal";
-              drawText(x, fmtNum(cp2.data.base), 1415, 1400, "700 20px Arial, sans-serif");
-              if (hasTv) drawText(x, "+TV", 1415, 1427, "700 20px Arial, sans-serif");
-              if (promoMode && cp2.data.disc > 0) drawText(x, "Disc " + cp2.data.disc + "%", 1415, 1455, "700 20px Arial, sans-serif");
-              drawText(x, "Admin 5.000", 1415, 1537, "700 20px Arial, sans-serif");
-              drawText(x, "PPN 11%", 1415, 1565, "700 20px Arial, sans-serif");
-              drawText(x, fmtNum(calcTotal(cp2.data, promoMode)), 1415, 1608, "700 26px Arial, sans-serif");
+              var advM = advanceMonths();
+              if (advM > 0){
+                drawText(x, fmtNum(cp2.data.base * advM), 1415, 1400, "700 20px Arial, sans-serif");
+                if (hasTv) drawText(x, "+TV", 1415, 1427, "700 20px Arial, sans-serif");
+                drawText(x, "Admin 5.000", 1415, 1537, "700 20px Arial, sans-serif");
+                drawText(x, "PPN 11%", 1415, 1565, "700 20px Arial, sans-serif");
+                drawText(x, fmtNum(calcAdvanceTotal(cp2.data, advM)), 1415, 1608, "700 26px Arial, sans-serif");
+              } else {
+                var promoMode = jenisHarga() !== "Normal";
+                drawText(x, fmtNum(cp2.data.base), 1415, 1400, "700 20px Arial, sans-serif");
+                if (hasTv) drawText(x, "+TV", 1415, 1427, "700 20px Arial, sans-serif");
+                if (promoMode && cp2.data.disc > 0) drawText(x, "Disc " + cp2.data.disc + "%", 1415, 1455, "700 20px Arial, sans-serif");
+                drawText(x, "Admin 5.000", 1415, 1537, "700 20px Arial, sans-serif");
+                drawText(x, "PPN 11%", 1415, 1565, "700 20px Arial, sans-serif");
+                drawText(x, fmtNum(calcTotal(cp2.data, promoMode)), 1415, 1608, "700 26px Arial, sans-serif");
+              }
             }
             /* Tanda tangan KECIL & hitam pekat, terpusat di kolomnya.
                Pelanggan: lebar maks 195px, tinggi maks 48px, sisi bawah tepat
@@ -759,7 +844,9 @@
         }
 
         function render(){
+          syncAdvanceUI();
           renderSpeedCards();
+          renderAdvanceTable();
           drawSheets();
           $("descPreview").textContent = buildDesc();
           var iso = val("fTgl");
@@ -851,7 +938,7 @@
             try {
               var d = { radio: {}, checks: [], sig: sigData, stb: $("fStb") ? $("fStb").checked : false };
               TEXT_FIELDS.forEach(function(id){ d[id] = val(id); });
-              ["jk","status","layanan","harga","paket"].forEach(function(n){ d.radio[n] = radioVal(n); });
+              ["jk","status","layanan","harga","paket","advance"].forEach(function(n){ d.radio[n] = radioVal(n); });
               document.querySelectorAll(".addon").forEach(function(c, i){ if (c.checked) d.checks.push(i); });
               localStorage.setItem(LS_KEY, JSON.stringify(d));
             } catch(e){}
@@ -898,11 +985,15 @@
         });
         document.querySelectorAll('input[name="layanan"]').forEach(function(r){
           r.addEventListener("change", function(){
+            if (!isFiber()) setRadio("advance", "0");
             buildSpeedCards();
             if (!radioVal("paket")) setRadio("paket", speedList()[0]);
             syncAddonForSpeed();
             render(); saveDraft();
           });
+        });
+        document.querySelectorAll('input[name="advance"]').forEach(function(r){
+          r.addEventListener("change", function(){ render(); saveDraft(); });
         });
         $("fCustomSpeed").addEventListener("input", function(){
           if (val("fCustomSpeed")) setRadio("paket", "__none__");
@@ -1006,7 +1097,7 @@
           $("fSales").value = "";
           $("fTglSetuju").value = todayISO();
           setRadio("jk", "__none__"); setRadio("status", "__none__");
-          setRadio("layanan", "CBN Fiber"); setRadio("harga", "Promo");
+          setRadio("layanan", "CBN Fiber"); setRadio("harga", "Promo"); setRadio("advance", "0");
           buildSpeedCards(); setRadio("paket", "20");
           document.querySelectorAll(".addon").forEach(function(c, i){ c.checked = (i === 0); });
           if ($("fStb")) $("fStb").checked = false;
