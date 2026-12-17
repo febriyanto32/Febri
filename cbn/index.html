@@ -208,7 +208,7 @@
               </div>
               <div>
                 <label class="flabel" for="fTgl">Tanggal lahir <span class="req">*</span></label>
-                <input type="date" id="fTgl" />
+                <input type="text" id="fTgl" inputmode="numeric" placeholder="cth: 17-08-1990" autocomplete="off" />
                 <div class="err" data-err="fTgl">Tanggal lahir wajib diisi.</div>
               </div>
             </div>
@@ -542,10 +542,32 @@
           return p ? { key: sp, data: p } : null;
         }
 
+        /* ---------- Tanggal lahir: teks bebas, bisa ditempel ---------- */
+        function parseTglLahir(){
+          var s = val("fTgl").replace(/\s+/g, "");
+          if (!s) return "";
+          var m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
+          var dd, mm, yyyy;
+          if (m){ dd = +m[1]; mm = +m[2]; yyyy = +m[3]; }
+          else if ((m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/))){ yyyy = +m[1]; mm = +m[2]; dd = +m[3]; }
+          else if ((m = s.match(/^(\d{2})(\d{2})(\d{4})$/))){ dd = +m[1]; mm = +m[2]; yyyy = +m[3]; }
+          else return "";
+          var d = new Date(yyyy, mm - 1, dd);
+          if (d.getFullYear() !== yyyy || d.getMonth() !== mm - 1 || d.getDate() !== dd) return "";
+          function p2(n){ return (n < 10 ? "0" : "") + n; }
+          return yyyy + "-" + p2(mm) + "-" + p2(dd);
+        }
+        function fmtTglLahirDisplay(){
+          var iso = parseTglLahir();
+          if (!iso) return;
+          var q = iso.split("-");
+          $("fTgl").value = q[2] + "-" + q[1] + "-" + q[0];
+        }
+
         /* ---------- Description (susunan mengikuti situs referensi) ---------- */
         function buildDesc(){
           var sep = "---------------------------------";
-          var isoLahir = val("fTgl"), tglLahir = "";
+          var isoLahir = parseTglLahir(), tglLahir = "";
           if (isoLahir){ var q = isoLahir.split("-"); if (q.length === 3) tglLahir = q[2] + "/" + q[1] + "/" + q[0]; }
           var nowD = new Date();
           var penarikan = BULAN[nowD.getMonth()] + " " + nowD.getFullYear();
@@ -695,7 +717,7 @@
         }
         function drawSheets(){
           var nama = val("fNama"), alamat = val("fAlamat").replace(/\s*\n\s*/g, " ").toUpperCase();
-          var iso = val("fTgl"), dd = "", mm = "", yyyy = "";
+          var iso = parseTglLahir(), dd = "", mm = "", yyyy = "";
           if (iso){ var pp = iso.split("-"); if (pp.length === 3){ yyyy = pp[0]; mm = pp[1]; dd = pp[2]; } }
           var layanan = radioVal("layanan") || "CBN Fiber";
           var sp = selectedSpeed();
@@ -813,7 +835,7 @@
           renderSpeedCards();
           drawSheets();
           $("descPreview").textContent = buildDesc();
-          var iso = val("fTgl");
+          var iso = parseTglLahir();
           var checks = [
             !!val("fNama"), !!val("fTempat"), !!iso,
             /^\d{16}$/.test(val("fNik")),
@@ -834,7 +856,7 @@
           var map = {
             fNama: !!val("fNama"),
             fTempat: !!val("fTempat"),
-            fTgl: !!val("fTgl"),
+            fTgl: !!parseTglLahir(),
             fNik: /^\d{16}$/.test(val("fNik")),
             jk: !!radioVal("jk"),
             fHp: /^\d{9,15}$/.test(val("fHp").replace(/[\s+-]/g,"")),
@@ -906,6 +928,7 @@
           el.addEventListener("input", function(){ render(); saveDraft(); });
           el.addEventListener("change", function(){ render(); saveDraft(); });
         });
+        $("fTgl").addEventListener("blur", function(){ fmtTglLahirDisplay(); render(); });
         function syncAddonForSpeed(){
           var sp = radioVal("paket");
           document.querySelectorAll(".addon").forEach(function(c){
