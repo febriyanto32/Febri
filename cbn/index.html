@@ -815,9 +815,10 @@
             drawSigCentered(x, sigImgs.sales, 710, 2186, 190, 62);
             if (val("fSales")) drawText(x, val("fSales"), 710, 2212, "italic 17px Arial, sans-serif", "center");
             /* Tanggal SAJA tanpa nama kota: tutup titik-titik setelah label
-               "Tanggal - date :" lalu tulis tanggal rapi sejajar label. */
+               "Tanggal - date :" lalu tulis tanggal rapi sejajar label,
+               format sama dengan lembar 2 (rata & rapi). */
             x.fillStyle = "#ffffff"; x.fillRect(172, 2146, 360, 34);
-            if (tglSetuju) drawText(x, tglSetuju, 188, 2171, "18px Arial, sans-serif");
+            if (tglSetuju) drawText(x, tglSetuju, 190, 2171, "18px Arial, sans-serif");
           }
           /* ===== Lembar 2: 1080x1150 ===== */
           var c2 = $("sheet2");
@@ -825,8 +826,10 @@
             var y2 = c2.getContext("2d");
             y2.drawImage(bg2, 0, 0, 1080, 1150);
             drawSigCentered(y2, sigImgs.cust, 250, 993, 220, 82);
+            /* Nama & tanggal rata kiri sejajar labelnya, ukuran & format
+               sama dengan lembar 1 (rata & rapi). */
             if (nama) drawText(y2, nama.toUpperCase(), 245, 1028, "17px Arial, sans-serif");
-            if (tglSetuju) drawText(y2, tglSetuju.toUpperCase(), 245, 1058, "14px Arial, sans-serif");
+            if (tglSetuju) drawText(y2, tglSetuju, 245, 1058, "17px Arial, sans-serif");
           }
         }
 
