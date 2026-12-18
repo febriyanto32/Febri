@@ -644,7 +644,7 @@
           if (isPro()){
             lines.push("CBN Fiber Pro " + (selectedSpeed() || "") + " Mbps");
           } else if (isSafe()){
-            lines.push("CBN Fiber Safe " + (cp ? cp.data.totalSpeed : (selectedSpeed() || "")) + " Mbps");
+            lines.push("CBN Fiber Safe " + (selectedSpeed() || "") + " Mbps");
           } else {
             lines.push("CBN Fiber Broadband   " + (cp ? cp.data.broadband : (selectedSpeed() || "")) + "   Mbps");
           }
@@ -681,7 +681,7 @@
             boostEl.textContent = isPro()
               ? "Paket Fiber Pro"
               : (isSafe()
-                ? "Kecepatan total " + p.totalSpeed + " Mbps"
+                ? "Paket Fiber Safe"
                 : "Speedboost up to " + p.boostTotal + " Mbps");
           });
         }
@@ -812,7 +812,7 @@
             drawCheck(x, 53, pkgY[layanan], 25);
             if (sp){
               var cpk = curPkg();
-              var sheetSpeed = isSafe() && cpk ? String(cpk.data.totalSpeed) : sp;
+              var sheetSpeed = sp;
               drawText(x, sheetSpeed + " Mbps", pkgX[layanan], pkgY[layanan] + 7, "700 21px Arial, sans-serif");
             }
             var addonSlots = [ {cx:840, cy:1156}, {cx:840, cy:1192}, {cx:1235, cy:1156}, {cx:1235, cy:1192} ];
