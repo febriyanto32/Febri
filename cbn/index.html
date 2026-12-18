@@ -283,17 +283,17 @@
               <label class="pick"><input type="radio" name="harga" value="Promo" checked /> Promo</label>
               <label class="pick"><input type="radio" name="harga" value="Normal" /> Harga Normal</label>
             </div>
-            <div class="hint">Harga Promo dan Harga Normal di bawah sudah termasuk admin Rp5.000 dan PPN 11%. Harga Normal tersedia untuk semua paket. Harga Promo juga berlaku untuk Advance Payment — pilih Promo untuk Advance dengan diskon, Harga Normal untuk Advance tanpa diskon.</div>
+            <div class="hint">Harga Promo dan Harga Normal di bawah sudah termasuk admin Rp5.000 dan PPN 11%. Harga Normal tersedia untuk semua paket. Advance Payment tidak dapat diskon Promo — harganya selalu dari harga dasar.</div>
             </div>
 
             <div id="advanceWrap">
             <label class="flabel">Advance Payment — khusus CBN Fiber</label>
             <div class="radio-row three">
               <label class="pick"><input type="radio" name="advance" value="0" checked /> Bulanan</label>
-              <label class="pick"><input type="radio" name="advance" value="6" /> Bayar 6 Gratis 1</label>
-              <label class="pick"><input type="radio" name="advance" value="12" /> Bayar 12 Gratis 3</label>
+              <label class="pick"><input type="radio" name="advance" value="6" /> Bayar 5 Gratis 1</label>
+              <label class="pick"><input type="radio" name="advance" value="12" /> Bayar 9 Gratis 3</label>
             </div>
-            <div class="hint">Hanya untuk CBN Fiber. Harga Promo juga berlaku di sini: Promo = (harga setelah Disc × jumlah bulan + Admin Rp5.000) × PPN 11%; Harga Normal = (harga dasar × jumlah bulan + Admin Rp5.000) × PPN 11%. Bayar 6 = 6 bulan + gratis 1 bulan, Bayar 12 = 12 bulan + gratis 3 bulan. Untuk CBN Fiber Safe &amp; Pro menu ini tidak tersedia.</div>
+            <div class="hint">Hanya untuk CBN Fiber dan tidak dapat diskon: harga = (harga dasar × bulan yang dibayar + Admin Rp5.000) × PPN 11%. Bayar 5 = layanan 6 bulan (gratis 1), Bayar 9 = layanan 12 bulan (gratis 3). Untuk CBN Fiber Safe &amp; Pro menu ini tidak tersedia.</div>
             </div>
 
             <label class="flabel">Kecepatan paket <span class="req">*</span></label>
@@ -472,13 +472,12 @@
         }
         function isAdvance(){ return advanceMonths() > 0; }
         function discPrice(p){ return Math.round(p.base * (1 - p.disc / 100)); }
+        function advancePaidMonths(months){ return months === 12 ? 9 : 5; }
         function calcAdvanceTotal(p, months, promo){
-          if (promo === undefined) promo = (typeof jenisHarga === "function" ? jenisHarga() !== "Normal" : true);
-          var dasar = promo ? discPrice(p) : p.base;
-          return Math.round((dasar * months + 5000) * 1.11);
+          return Math.round((p.base * advancePaidMonths(months) + 5000) * 1.11);
         }
         function advanceLabel(months){
-          return months === 12 ? "Advance Payment: 12 Bulan (Gratis 3 Bulan)" : "Advance Payment: 6 Bulan (Gratis 1 Bulan)";
+          return months === 12 ? "Advance Payment: 9 Bulan (Gratis 3 Bulan)" : "Advance Payment: 5 Bulan (Gratis 1 Bulan)";
         }
 
         /* ---------- Speed cards (menyesuaikan jenis layanan) ---------- */
@@ -674,7 +673,7 @@
             if (!priceEl || !boostEl) return;
             if (adv > 0){
               priceEl.textContent = fmtRp(calcAdvanceTotal(p, adv, promo));
-              boostEl.textContent = (adv === 12 ? "Bayar 12 Gratis 3" : "Bayar 6 Gratis 1") + (promo && p.disc > 0 ? " • Promo Disc " + p.disc + "%" : " • Harga Normal") + " • Speedboost up to " + p.boostTotal + " Mbps";
+              boostEl.textContent = (adv === 12 ? "Bayar 9 Gratis 3" : "Bayar 5 Gratis 1") + " • Speedboost up to " + p.boostTotal + " Mbps";
               return;
             }
             priceEl.textContent = fmtRp(calcTotal(p, promo)) + "/bln";
@@ -843,9 +842,9 @@
               var advM = advanceMonths();
               if (advM > 0){
                 var advPromo = jenisHarga() !== "Normal";
-                drawText(x, fmtNum(cp2.data.base * advM), 1415, 1400, "700 20px Arial, sans-serif");
+                drawText(x, fmtNum(cp2.data.base * advancePaidMonths(advM)), 1415, 1400, "700 20px Arial, sans-serif");
                 if (hasTv) drawText(x, "+TV", 1415, 1427, "700 20px Arial, sans-serif");
-                if (advPromo && cp2.data.disc > 0) drawText(x, "Disc " + cp2.data.disc + "%", 1415, 1455, "700 20px Arial, sans-serif");
+                
                 drawText(x, "Admin 5.000", 1415, 1537, "700 20px Arial, sans-serif");
                 drawText(x, "PPN 11%", 1415, 1565, "700 20px Arial, sans-serif");
                 drawText(x, fmtNum(calcAdvanceTotal(cp2.data, advM, advPromo)), 1415, 1608, "700 26px Arial, sans-serif");
