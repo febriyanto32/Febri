@@ -625,7 +625,7 @@
           if (isoLahir){ var q = isoLahir.split("-"); if (q.length === 3) tglLahir = q[2] + "/" + q[1] + "/" + q[0]; }
           var nowD = new Date();
           var penarikan = BULAN[nowD.getMonth()] + " " + nowD.getFullYear();
-          var ADDON_DESC = ["CBN Fiber July 2026 Package 1 (15 & 20 Mbps)", "CBN Fiber July 2026 Package 2 (100, 150 & 200 Mbps)", "Trend Micro Maximum Security 1 Months \u2013 1 Device (FREE)"];
+          var ADDON_DESC = isSafe() ? ["CBN Fiber Safe July 2026 Package 1 (15 & 20 Mbps)", "CBN Fiber Safe July 2026 Package 2 (100, 150 & 200 Mbps)", "Trend Micro Maximum Security 1 Months \u2013 1 Device (FREE)"] : ["CBN Fiber July 2026 Package 1 (15 & 20 Mbps)", "CBN Fiber July 2026 Package 2 (100, 150 & 200 Mbps)", "Trend Micro Maximum Security 1 Months \u2013 1 Device (FREE)"];
           var descAddons = [];
           document.querySelectorAll(".addon").forEach(function(c, i){ if (c.checked) descAddons.push(ADDON_DESC[i] || c.value); });
           if (val("fAddonLain")) descAddons.push(val("fAddonLain"));
@@ -819,8 +819,8 @@
               var slot = addonSlots[ai];
               drawCheck(x, slot.cx, slot.cy, 22);
               var atxt = addons[ai];
-              if (atxt.indexOf("Package 1") > -1) atxt = "CBN Fiber July 2026 Package 1 (15 & 20 Mbps) (1)";
-              else if (atxt.indexOf("Package 2") > -1) atxt = "CBN Fiber July 2026 Package 2 (100, 150 & 200 Mbps) [1]";
+              if (atxt.indexOf("Package 1") > -1) atxt = (layanan === "CBN Fiber Safe") ? "CBN Fiber Safe July 2026 Package 1 (15 & 20 Mbps) (1)" : "CBN Fiber July 2026 Package 1 (15 & 20 Mbps) (1)";
+              else if (atxt.indexOf("Package 2") > -1) atxt = (layanan === "CBN Fiber Safe") ? "CBN Fiber Safe July 2026 Package 2 (100, 150 & 200 Mbps) [1]" : "CBN Fiber July 2026 Package 2 (100, 150 & 200 Mbps) [1]";
               else if (atxt.indexOf("Trend Micro") > -1) atxt = "Trend Micro Maximum Security 1 Months - 1 Device (FREE) [1]";
               drawText(x, atxt, slot.cx + 33, slot.cy + 5, "13px Arial, sans-serif");
             }
