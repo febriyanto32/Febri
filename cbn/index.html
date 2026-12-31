@@ -434,7 +434,7 @@
         /* Tabel harga resmi: dasar (Normal Price) + disc Promo.
            TOTAL = (dasar setelah disc / dasar Normal + admin 5.000) x 1,11 (PPN). */
         var FIBER_PKGS = {
-          "20":  { base:169000, disc:10, boostTotal:40,  broadband:"20+20" },
+          "20":  { base:169000, vas:15000, vasName:"Drama Flix", disc:10, boostTotal:40,  broadband:"20+20" },
           "100": { base:199000, disc:10, boostTotal:200, broadband:"100+100" },
           "150": { base:229000, disc:15, boostTotal:300, broadband:"150+150" },
           "200": { base:339000, disc:15, boostTotal:400, broadband:"200+200" },
@@ -461,7 +461,7 @@
         function pkgSet(){ return isPro() ? PRO_PKGS : (isSafe() ? SAFE_PKGS : FIBER_PKGS); }
         function speedList(){ return isPro() ? PRO_SPEEDS : (isSafe() ? SAFE_SPEEDS : FIBER_SPEEDS); }
         function calcTotal(p, promo, stb){
-          var sub = p.base + (stb ? 55000 : 0);
+          var sub = p.base + (p.vas || 0) + (stb ? 55000 : 0);
           var dasar = promo ? sub * (1 - p.disc / 100) : sub;
           return Math.round((dasar + 5000) * 1.11);
         }
@@ -475,7 +475,7 @@
         function discPrice(p){ return Math.round(p.base * (1 - p.disc / 100)); }
         function advancePaidMonths(months){ return months === 12 ? 9 : 5; }
         function calcAdvanceTotal(p, months, promo){
-          return Math.round((p.base * advancePaidMonths(months) + 5000) * 1.11);
+          return Math.round(((p.base + (p.vas || 0)) * advancePaidMonths(months) + 5000) * 1.11);
         }
         function advanceLabel(months){
           return months === 12 ? "Advance Payment: 9 Bulan (Gratis 3 Bulan)" : "Advance Payment: 5 Bulan (Gratis 1 Bulan)";
@@ -682,7 +682,7 @@
               ? "Paket Fiber Pro"
               : (isSafe()
                 ? "Paket Fiber Safe"
-                : "Speedboost up to " + p.boostTotal + " Mbps");
+                : "Speedboost up to " + p.boostTotal + " Mbps" + (p.vas ? " • VAS " + p.vasName : ""));
           });
         }
         function syncAdvanceUI(){
@@ -844,7 +844,9 @@
               if (advM > 0){
                 var advPromo = jenisHarga() !== "Normal";
                 drawText(x, fmtNum(cp2.data.base * advancePaidMonths(advM)), 1415, 1400, "700 20px Arial, sans-serif");
-                if (hasTv) drawText(x, "STB V3 55.000", 1415, 1427, "700 20px Arial, sans-serif");
+                if (cp2.data.vas && hasTv) drawText(x, "VAS " + cp2.data.vasName + " " + fmtNum(cp2.data.vas * advancePaidMonths(advM)) + " + STB V3 55.000", 1415, 1427, "700 17px Arial, sans-serif");
+                else if (cp2.data.vas) drawText(x, "VAS " + cp2.data.vasName + " " + fmtNum(cp2.data.vas * advancePaidMonths(advM)), 1415, 1427, "700 20px Arial, sans-serif");
+                else if (hasTv) drawText(x, "STB V3 55.000", 1415, 1427, "700 20px Arial, sans-serif");
                 
                 drawText(x, "Admin 5.000", 1415, 1537, "700 20px Arial, sans-serif");
                 drawText(x, "PPN 11%", 1415, 1565, "700 20px Arial, sans-serif");
@@ -852,7 +854,9 @@
               } else {
                 var promoMode = jenisHarga() !== "Normal";
                 drawText(x, fmtNum(cp2.data.base), 1415, 1400, "700 20px Arial, sans-serif");
-                if (hasTv) drawText(x, "STB V3 55.000", 1415, 1427, "700 20px Arial, sans-serif");
+                if (cp2.data.vas && hasTv) drawText(x, "VAS " + cp2.data.vasName + " " + fmtNum(cp2.data.vas) + " + STB V3 55.000", 1415, 1427, "700 17px Arial, sans-serif");
+                else if (cp2.data.vas) drawText(x, "VAS " + cp2.data.vasName + " " + fmtNum(cp2.data.vas), 1415, 1427, "700 20px Arial, sans-serif");
+                else if (hasTv) drawText(x, "STB V3 55.000", 1415, 1427, "700 20px Arial, sans-serif");
                 if (promoMode && cp2.data.disc > 0) drawText(x, "Disc " + cp2.data.disc + "%", 1415, 1455, "700 20px Arial, sans-serif");
                 drawText(x, "Admin 5.000", 1415, 1537, "700 20px Arial, sans-serif");
                 drawText(x, "PPN 11%", 1415, 1565, "700 20px Arial, sans-serif");
