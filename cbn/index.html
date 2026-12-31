@@ -461,7 +461,8 @@
         function pkgSet(){ return isPro() ? PRO_PKGS : (isSafe() ? SAFE_PKGS : FIBER_PKGS); }
         function speedList(){ return isPro() ? PRO_SPEEDS : (isSafe() ? SAFE_SPEEDS : FIBER_SPEEDS); }
         function calcTotal(p, promo, stb){
-          var sub = p.base + (p.vas || 0) + (stb ? 55000 : 0);
+          /* Khusus TV/STB: tanpa tambahan VAS. */
+          var sub = p.base + (stb ? 55000 : (p.vas || 0));
           var dasar = promo ? sub * (1 - p.disc / 100) : sub;
           return Math.round((dasar + 5000) * 1.11);
         }
@@ -474,8 +475,8 @@
         function isAdvance(){ return advanceMonths() > 0; }
         function discPrice(p){ return Math.round(p.base * (1 - p.disc / 100)); }
         function advancePaidMonths(months){ return months === 12 ? 9 : 5; }
-        function calcAdvanceTotal(p, months, promo){
-          return Math.round(((p.base + (p.vas || 0)) * advancePaidMonths(months) + 5000) * 1.11);
+        function calcAdvanceTotal(p, months, promo, stb){
+          return Math.round(((p.base + (stb ? 0 : (p.vas || 0))) * advancePaidMonths(months) + 5000) * 1.11);
         }
         function advanceLabel(months){
           return months === 12 ? "Advance Payment: 9 Bulan (Gratis 3 Bulan)" : "Advance Payment: 5 Bulan (Gratis 1 Bulan)";
@@ -844,19 +845,16 @@
               if (advM > 0){
                 var advPromo = jenisHarga() !== "Normal";
                 drawText(x, fmtNum(cp2.data.base * advancePaidMonths(advM)), 1415, 1400, "700 20px Arial, sans-serif");
-                if (cp2.data.vas && hasTv) drawText(x, "VAS " + cp2.data.vasName + " " + fmtNum(cp2.data.vas * advancePaidMonths(advM)) + " + STB V3 55.000", 1415, 1427, "700 17px Arial, sans-serif");
+                if (hasTv) drawText(x, "STB V3 55.000", 1415, 1427, "700 20px Arial, sans-serif");
                 else if (cp2.data.vas) drawText(x, "VAS " + cp2.data.vasName + " " + fmtNum(cp2.data.vas * advancePaidMonths(advM)), 1415, 1427, "700 20px Arial, sans-serif");
-                else if (hasTv) drawText(x, "STB V3 55.000", 1415, 1427, "700 20px Arial, sans-serif");
-                
                 drawText(x, "Admin 5.000", 1415, 1537, "700 20px Arial, sans-serif");
                 drawText(x, "PPN 11%", 1415, 1565, "700 20px Arial, sans-serif");
-                drawText(x, fmtNum(calcAdvanceTotal(cp2.data, advM, advPromo)), 1415, 1608, "700 26px Arial, sans-serif");
+                drawText(x, fmtNum(calcAdvanceTotal(cp2.data, advM, advPromo, hasTv)), 1415, 1608, "700 26px Arial, sans-serif");
               } else {
                 var promoMode = jenisHarga() !== "Normal";
                 drawText(x, fmtNum(cp2.data.base), 1415, 1400, "700 20px Arial, sans-serif");
-                if (cp2.data.vas && hasTv) drawText(x, "VAS " + cp2.data.vasName + " " + fmtNum(cp2.data.vas) + " + STB V3 55.000", 1415, 1427, "700 17px Arial, sans-serif");
+                if (hasTv) drawText(x, "STB V3 55.000", 1415, 1427, "700 20px Arial, sans-serif");
                 else if (cp2.data.vas) drawText(x, "VAS " + cp2.data.vasName + " " + fmtNum(cp2.data.vas), 1415, 1427, "700 20px Arial, sans-serif");
-                else if (hasTv) drawText(x, "STB V3 55.000", 1415, 1427, "700 20px Arial, sans-serif");
                 if (promoMode && cp2.data.disc > 0) drawText(x, "Disc " + cp2.data.disc + "%", 1415, 1455, "700 20px Arial, sans-serif");
                 drawText(x, "Admin 5.000", 1415, 1537, "700 20px Arial, sans-serif");
                 drawText(x, "PPN 11%", 1415, 1565, "700 20px Arial, sans-serif");
