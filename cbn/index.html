@@ -646,6 +646,13 @@
             lines.push("CBN Fiber Pro " + (selectedSpeed() || "") + " Mbps");
           } else if (isSafe()){
             lines.push("CBN Fiber Safe " + (selectedSpeed() || "") + " Mbps");
+          } else if (cp && cp.key === "20") {
+            var stbDesc = $("fStb") ? $("fStb").checked : false;
+            var totalDesc = isAdvance() ? calcAdvanceTotal(cp.data, advanceMonths(), jenisHarga() !== "Normal", stbDesc)
+                                         : calcTotal(cp.data, jenisHarga() !== "Normal", stbDesc);
+            lines.push("CBN Fiber Broadband   20+70   Mbps (90 Mbps)" +
+              (stbDesc ? " + TV/STB (tanpa VAS)" : " + VAS Drama Flix") +
+              " \u2014 " + fmtRp(totalDesc) + (isAdvance() ? "" : "/bln"));
           } else {
             lines.push("CBN Fiber Broadband   " + (cp ? cp.data.broadband : (selectedSpeed() || "")) + "   Mbps");
           }
