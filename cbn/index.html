@@ -461,10 +461,12 @@
         function pkgSet(){ return isPro() ? PRO_PKGS : (isSafe() ? SAFE_PKGS : FIBER_PKGS); }
         function speedList(){ return isPro() ? PRO_SPEEDS : (isSafe() ? SAFE_SPEEDS : FIBER_SPEEDS); }
         function calcTotal(p, promo, stb){
-          /* Khusus TV/STB: tanpa tambahan VAS. */
-          var sub = p.base + (stb ? 55000 : (p.vas || 0));
-          var dasar = promo ? sub * (1 - p.disc / 100) : sub;
-          return Math.round((dasar + 5000) * 1.11);
+          /* TV/STB tanpa VAS: harga dasar dipotong diskon dulu,
+             baru + STB 55.000 + adm 5.000, lalu PPN 11%.
+             Tanpa TV: VAS (bila ada) ikut dasar sebelum diskon. */
+          var dasar = promo ? (p.base + (stb ? 0 : (p.vas || 0))) * (1 - p.disc / 100)
+                            : p.base + (stb ? 0 : (p.vas || 0));
+          return Math.round((dasar + (stb ? 55000 : 0) + 5000) * 1.11);
         }
         function isFiber(){ return radioVal("layanan") === "CBN Fiber"; }
         function advanceMonths(){
@@ -476,7 +478,7 @@
         function discPrice(p){ return Math.round(p.base * (1 - p.disc / 100)); }
         function advancePaidMonths(months){ return months === 12 ? 9 : 5; }
         function calcAdvanceTotal(p, months, promo, stb){
-          return Math.round(((p.base + (stb ? 0 : (p.vas || 0))) * advancePaidMonths(months) + 5000) * 1.11);
+          return Math.round(((p.base + (stb ? 55000 : (p.vas || 0))) * advancePaidMonths(months) + 5000) * 1.11);
         }
         function advanceLabel(months){
           return months === 12 ? "Advance Payment: 9 Bulan (Gratis 3 Bulan)" : "Advance Payment: 5 Bulan (Gratis 1 Bulan)";
