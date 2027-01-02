@@ -461,12 +461,11 @@
         function pkgSet(){ return isPro() ? PRO_PKGS : (isSafe() ? SAFE_PKGS : FIBER_PKGS); }
         function speedList(){ return isPro() ? PRO_SPEEDS : (isSafe() ? SAFE_SPEEDS : FIBER_SPEEDS); }
         function calcTotal(p, promo, stb){
-          /* VAS: Disc kena (dasar+VAS) -> Fiber20 (169+15)x90%+5rb PPN=189.366;
-             Safe20 (189+15)x80%+5rb PPN=186.702.
+          /* VAS: Disc hanya dasar, +VAS+Adm+PPN -> Fiber20 191.031; Safe20 190.032.
              TV: Disc hanya dasar, +STB 55rb+Adm+PPN -> 235.431. */
           var sub;
           if (stb) sub = (promo ? p.base * (1 - p.disc / 100) : p.base) + 55000;
-          else if (p.vas) sub = promo ? (p.base + p.vas) * (1 - p.disc / 100) : p.base + p.vas;
+          else if (p.vas) sub = (promo ? p.base * (1 - p.disc / 100) : p.base) + p.vas;
           else sub = promo ? p.base * (1 - p.disc / 100) : p.base;
           return Math.round((sub + 5000) * 1.11);
         }
