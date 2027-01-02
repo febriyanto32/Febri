@@ -461,12 +461,10 @@
         function pkgSet(){ return isPro() ? PRO_PKGS : (isSafe() ? SAFE_PKGS : FIBER_PKGS); }
         function speedList(){ return isPro() ? PRO_SPEEDS : (isSafe() ? SAFE_SPEEDS : FIBER_SPEEDS); }
         function calcTotal(p, promo, stb){
-          /* TV/STB tanpa VAS: harga dasar dipotong diskon dulu,
-             baru + STB 55.000 + adm 5.000, lalu PPN 11%.
-             Tanpa TV: VAS (bila ada) ikut dasar sebelum diskon. */
-          var dasar = promo ? (p.base + (stb ? 0 : (p.vas || 0))) * (1 - p.disc / 100)
-                            : p.base + (stb ? 0 : (p.vas || 0));
-          return Math.round((dasar + (stb ? 55000 : 0) + 5000) * 1.11);
+          /* Semua paket urutan: Harga dasar, Disc (hanya dari dasar),
+             VAS/STB penuh, Adm 5.000, PPN 11%, hasil. */
+          var dasar = promo ? p.base * (1 - p.disc / 100) : p.base;
+          return Math.round((dasar + (stb ? 55000 : (p.vas || 0)) + 5000) * 1.11);
         }
         function isFiber(){ return radioVal("layanan") === "CBN Fiber"; }
         function advanceMonths(){
@@ -854,7 +852,7 @@
               if (advM > 0){
                 var advPromo = jenisHarga() !== "Normal";
                 drawText(x, fmtNum(cp2.data.base * advancePaidMonths(advM)), 1360, 1400, "700 20px Arial, sans-serif");
-                if (hasTv) drawText(x, "STB V3 55.000", 1360, 1455, "700 20px Arial, sans-serif");
+                if (hasTv) drawText(x, "STB V3 55.000", 1360, 1427, "700 20px Arial, sans-serif");
                 else if (cp2.data.vas) drawText(x, "VAS " + cp2.data.vasName + " " + fmtNum(cp2.data.vas * advancePaidMonths(advM)), 1360, 1427, "700 20px Arial, sans-serif");
                 drawText(x, "Admin 5.000", 1360, 1537, "700 20px Arial, sans-serif");
                 drawText(x, "PPN 11%", 1360, 1565, "700 20px Arial, sans-serif");
@@ -867,8 +865,8 @@
                   if (promoMode && cp2.data.disc > 0) drawText(x, "Disc " + cp2.data.disc + "%", 1360, 1427, "700 20px Arial, sans-serif");
                   drawText(x, "STB V3 55.000", 1360, 1455, "700 20px Arial, sans-serif");
                 } else {
-                  if (cp2.data.vas) drawText(x, "VAS " + cp2.data.vasName + " " + fmtNum(cp2.data.vas), 1360, 1427, "700 20px Arial, sans-serif");
-                  if (promoMode && cp2.data.disc > 0) drawText(x, "Disc " + cp2.data.disc + "%", 1360, 1455, "700 20px Arial, sans-serif");
+                  if (promoMode && cp2.data.disc > 0) drawText(x, "Disc " + cp2.data.disc + "%", 1360, 1427, "700 20px Arial, sans-serif");
+                  if (cp2.data.vas) drawText(x, "VAS " + cp2.data.vasName + " " + fmtNum(cp2.data.vas), 1360, 1455, "700 20px Arial, sans-serif");
                 }
                 drawText(x, "Admin 5.000", 1360, 1537, "700 20px Arial, sans-serif");
                 drawText(x, "PPN 11%", 1360, 1565, "700 20px Arial, sans-serif");
