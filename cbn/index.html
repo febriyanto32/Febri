@@ -307,7 +307,7 @@
             <p class="sub">Boleh dikosongkan bila tidak perlu. Layanan tambahan dikenakan biaya tambahan.</p>
             <label class="flabel">Perangkat tambahan</label>
             <label class="checkline"><input type="checkbox" id="fStb" /> Set Top Box (STB) — pakai TV</label>
-            <div class="hint">Dicentang bila pelanggan mengambil TV/STB — di lembar form rincian: Biaya Paket, Biaya Tambahan STB 55.000, Disc, Admin 5.000, PPN 11%, total.</div>
+            <div class="hint">Dicentang bila pelanggan mengambil TV/STB — di lembar form rincian: Biaya Paket, Disc, Biaya Tambahan STB 55.000, Admin 5.000, PPN 11%, total.</div>
             <label class="flabel">Paket add-on</label>
             <label class="checkline"><input type="checkbox" class="addon" value="CBN Fiber July 2026 Package 1 (15 &amp; 20 Mbps) (1)" /> CBN Fiber July 2026 Package 1 (15 &amp; 20 Mbps) (1)</label>
             <label class="checkline"><input type="checkbox" class="addon" value="CBN Fiber July 2026 Package 2 (100, 150 &amp; 200 Mbps) [1]" /> CBN Fiber July 2026 Package 2 (100, 150 &amp; 200 Mbps) [1]</label>
@@ -856,18 +856,19 @@
               if (advM > 0){
                 var advPromo = jenisHarga() !== "Normal";
                 drawText(x, fmtNum(cp2.data.base * advancePaidMonths(advM)), 1360, 1400, "700 20px Arial, sans-serif");
-                if (hasTv) drawText(x, "STB V3 55.000", 1360, 1427, "700 20px Arial, sans-serif");
-                else if (cp2.data.vas) drawText(x, "VAS " + cp2.data.vasName + " " + fmtNum(cp2.data.vas * advancePaidMonths(advM)), 1360, 1427, "700 20px Arial, sans-serif");
+                if (advPromo && cp2.data.disc > 0) drawText(x, "Disc " + cp2.data.disc + "%", 1360, 1427, "700 20px Arial, sans-serif");
+                if (hasTv) drawText(x, "STB V3 55.000", 1360, 1455, "700 20px Arial, sans-serif");
+                else if (cp2.data.vas) drawText(x, "VAS " + cp2.data.vasName + " " + fmtNum(cp2.data.vas * advancePaidMonths(advM)), 1360, 1455, "700 20px Arial, sans-serif");
                 drawText(x, "Admin 5.000", 1360, 1537, "700 20px Arial, sans-serif");
                 drawText(x, "PPN 11%", 1360, 1565, "700 20px Arial, sans-serif");
                 drawText(x, fmtNum(calcAdvanceTotal(cp2.data, advM, advPromo, hasTv)), 1360, 1608, "700 26px Arial, sans-serif");
               } else {
                 var promoMode = jenisHarga() !== "Normal";
                 drawText(x, fmtNum(cp2.data.base), 1360, 1400, "700 20px Arial, sans-serif");
-                /* Baris screenshot: Paket=dasar, Tambahan=VAS/STB, Services=Disc, Lainnya=Admin, PPN, TOTAL. */
-                if (hasTv) drawText(x, "STB V3 55.000", 1360, 1427, "700 20px Arial, sans-serif");
-                else if (cp2.data.vas) drawText(x, "VAS " + cp2.data.vasName + " " + fmtNum(cp2.data.vas), 1360, 1427, "700 20px Arial, sans-serif");
-                if (promoMode && cp2.data.disc > 0) drawText(x, "Disc " + cp2.data.disc + "%", 1360, 1455, "700 20px Arial, sans-serif");
+                /* Urutan: Paket=dasar, Disc, VAS/STB di bawah Disc, Admin, PPN, TOTAL. */
+                if (promoMode && cp2.data.disc > 0) drawText(x, "Disc " + cp2.data.disc + "%", 1360, 1427, "700 20px Arial, sans-serif");
+                if (hasTv) drawText(x, "STB V3 55.000", 1360, 1455, "700 20px Arial, sans-serif");
+                else if (cp2.data.vas) drawText(x, "VAS " + cp2.data.vasName + " " + fmtNum(cp2.data.vas), 1360, 1455, "700 20px Arial, sans-serif");
                 drawText(x, "Admin 5.000", 1360, 1537, "700 20px Arial, sans-serif");
                 drawText(x, "PPN 11%", 1360, 1565, "700 20px Arial, sans-serif");
                 drawText(x, fmtNum(calcTotal(cp2.data, promoMode, hasTv)), 1360, 1608, "700 26px Arial, sans-serif");
