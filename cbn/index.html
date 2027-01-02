@@ -836,6 +836,8 @@
               else if (atxt.indexOf("Trend Micro") > -1) atxt = "Trend Micro Maximum Security 1 Months - 1 Device (FREE) [1]";
               drawText(x, atxt, slot.cx + 33, slot.cy + 5, "13px Arial, sans-serif");
             }
+            /* Fiber 20 & Safe 20: add-on Drama Flix di kotak kanan bawah + centang. */
+            if (sp === "20" && !hasTv){ drawCheck(x, 1235, 1192, 22); drawText(x, "Drama Flix", 1268, 1197, "13px Arial, sans-serif"); }
             /* Centang perangkat Set Top Box (STB) bila pelanggan pakai TV. */
             if (hasTv){ drawCheck(x, 840, 1042, 22); drawText(x, "V3", 1060, 1049, "700 20px Arial, sans-serif"); drawText(x, "1", 1335, 1049, "700 20px Arial, sans-serif", "center"); }
             /* PERINCIAN BIAYA — pemetaan baris sesuai permintaan:
